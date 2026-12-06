@@ -284,6 +284,28 @@ describe("POST /api/documents/upload-url", () => {
     );
   });
 
+  it("prevents caching of private upload credentials", async () => {
+    const response = await POST(createRequest());
+
+    expect(response.status).toBe(200);
+
+    expect(response.headers.get("cache-control")).toBe(
+      "private, no-store, max-age=0",
+    );
+
+    expect(response.headers.get("pragma")).toBe(
+      "no-cache",
+    );
+
+    const body = await response.json();
+
+    expect(body.uploadUrl).toBe(
+      "https://example.com/upload",
+    );
+
+    expect(body.intentToken).toBe("test-intent-token");
+  });
+
   it("does not return upload credentials when intent persistence fails", async () => {
     documentUploadIntentCreateMock.mockRejectedValue(
       new Error("Database unavailable"),

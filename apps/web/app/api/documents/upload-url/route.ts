@@ -198,13 +198,21 @@ export async function POST(request: NextRequest) {
       },
     );
 
-    return NextResponse.json({
-      uploadUrl: presignedUrl,
-      pathname,
-      intentToken,
-      expiresAt: new Date(validUntil).toISOString(),
-      maxFileSize: fileSize,
-    });
+    return NextResponse.json(
+      {
+        uploadUrl: presignedUrl,
+        pathname,
+        intentToken,
+        expiresAt: new Date(validUntil).toISOString(),
+        maxFileSize: fileSize,
+      },
+      {
+        headers: {
+          "Cache-Control": "private, no-store, max-age=0",
+          Pragma: "no-cache",
+        },
+      },
+    );
   } catch {
     return errorResponse(
       "Unable to prepare a secure upload. Please try again.",
