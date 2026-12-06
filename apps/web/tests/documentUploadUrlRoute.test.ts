@@ -124,6 +124,10 @@ describe("POST /api/documents/upload-url", () => {
     const response = await POST(createRequest());
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(canWriteOrganizationWorkflowMock).not.toHaveBeenCalled();
 
     expectNoUploadPreparation();
@@ -135,6 +139,10 @@ describe("POST /api/documents/upload-url", () => {
     const response = await POST(createRequest());
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoUploadPreparation();
   });
@@ -145,6 +153,10 @@ describe("POST /api/documents/upload-url", () => {
     );
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoUploadPreparation();
   });
@@ -158,6 +170,10 @@ describe("POST /api/documents/upload-url", () => {
     const response = await POST(createRequest({ fileSize }));
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoUploadPreparation();
   });
@@ -171,6 +187,10 @@ describe("POST /api/documents/upload-url", () => {
     );
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoUploadPreparation();
   });
@@ -184,6 +204,10 @@ describe("POST /api/documents/upload-url", () => {
     const response = await POST(createRequest({ fileName }));
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoUploadPreparation();
   });
@@ -196,6 +220,10 @@ describe("POST /api/documents/upload-url", () => {
     );
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoUploadPreparation();
   });
@@ -204,6 +232,10 @@ describe("POST /api/documents/upload-url", () => {
     const response = await POST(createRequest());
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     const body = await response.json();
 
@@ -288,6 +320,10 @@ describe("POST /api/documents/upload-url", () => {
     const response = await POST(createRequest());
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(response.headers.get("cache-control")).toBe(
       "private, no-store, max-age=0",
@@ -314,6 +350,10 @@ describe("POST /api/documents/upload-url", () => {
     const response = await POST(createRequest());
 
     expect(response.status).toBe(500);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     const body = await response.json();
 

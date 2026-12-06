@@ -143,6 +143,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.document.findFirst)
       .not.toHaveBeenCalled();
@@ -159,6 +163,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.document.findFirst)
       .not.toHaveBeenCalled();
@@ -175,6 +183,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.document.findFirst).toHaveBeenCalledWith({
       where: {
@@ -202,6 +214,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(await response.json()).toEqual({
       error: "Document content is unavailable.",
     });
@@ -228,6 +244,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       error: "Document content is unavailable.",
@@ -247,6 +267,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       error: "Document content is unavailable.",
@@ -266,6 +290,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
   });
 
   it("rejects a Blob with an invalid size", async () => {
@@ -281,6 +309,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(404);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
   });
 
   it("streams an authorized document with matching size and private response headers", async () => {
@@ -290,6 +322,10 @@ describe("GET /api/documents/[id]/download", () => {
     );
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.text()).toBe(fileContents);
 

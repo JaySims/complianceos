@@ -1,5 +1,6 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { privateJson } from "@/lib/http/privateResponse";
 import { get } from "@vercel/blob";
 import {
   DocumentVerificationStatus,
@@ -71,7 +72,7 @@ type PersistedUploadIntent = {
 };
 
 function errorResponse(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+  return privateJson({ error: message }, { status });
 }
 
 function verifyUploadIntent(
@@ -541,7 +542,7 @@ export async function POST(request: NextRequest) {
 
     claimedIntent = null;
 
-    return NextResponse.json(
+    return privateJson(
       { document },
       { status: 201 },
     );

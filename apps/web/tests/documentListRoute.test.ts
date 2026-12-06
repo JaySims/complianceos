@@ -76,6 +76,10 @@ describe("GET /api/documents", () => {
     const response = await GET(createRequest());
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.document.findMany)
       .not.toHaveBeenCalled();
@@ -87,6 +91,10 @@ describe("GET /api/documents", () => {
     const response = await GET(createRequest());
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.document.findMany)
       .not.toHaveBeenCalled();
@@ -117,6 +125,10 @@ describe("GET /api/documents", () => {
     const response = await GET(createRequest());
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.document.findMany).toHaveBeenCalledWith({
       where: {
@@ -189,6 +201,10 @@ describe("GET /api/documents", () => {
     const response = await GET(createRequest());
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       documents: [],
@@ -203,6 +219,10 @@ describe("GET /api/documents", () => {
     const response = await GET(createRequest());
 
     expect(response.status).toBe(500);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       error:

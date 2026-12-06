@@ -1,5 +1,6 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { privateHeaders, privateJson } from "@/lib/http/privateResponse";
 import { get } from "@vercel/blob";
 
 import {
@@ -15,7 +16,7 @@ type RouteContext = {
 };
 
 function errorResponse(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+  return privateJson({ error: message }, { status });
 }
 
 function safeDownloadName(fileName: string) {
@@ -91,7 +92,7 @@ export async function GET(
         ? document.mimeType
         : "application/octet-stream";
 
-    const headers = new Headers();
+    const headers = privateHeaders();
 
     headers.set("Content-Type", contentType);
     headers.set(
@@ -99,8 +100,6 @@ export async function GET(
       `attachment; filename="${safeDownloadName(document.fileName)}"`,
     );
     headers.set("X-Content-Type-Options", "nosniff");
-    headers.set("Cache-Control", "private, no-store, max-age=0");
-    headers.set("Pragma", "no-cache");
 
     headers.set("Content-Length", String(result.blob.size));
 

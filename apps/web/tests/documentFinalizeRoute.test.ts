@@ -256,6 +256,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(canWriteOrganizationWorkflowMock).not.toHaveBeenCalled();
 
     expectNoBlobOrIntentAccess();
@@ -267,6 +271,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoBlobOrIntentAccess();
   });
@@ -281,6 +289,10 @@ describe("POST /api/documents/finalize", () => {
     );
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoBlobOrIntentAccess();
   });
@@ -295,6 +307,10 @@ describe("POST /api/documents/finalize", () => {
     );
 
     expect(response.status).toBe(403);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoBlobOrIntentAccess();
   });
@@ -321,6 +337,10 @@ describe("POST /api/documents/finalize", () => {
     );
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoBlobOrIntentAccess();
   });
@@ -335,6 +355,10 @@ describe("POST /api/documents/finalize", () => {
     );
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoBlobOrIntentAccess();
   });
@@ -347,6 +371,10 @@ describe("POST /api/documents/finalize", () => {
     );
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectNoBlobOrIntentAccess();
   });
@@ -357,6 +385,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(409);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.documentUploadIntent.findFirst).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -383,6 +415,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(409);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(prismaMock.documentUploadIntent.updateMany).not.toHaveBeenCalled();
     expect(getBlobMock).not.toHaveBeenCalled();
     expectNoDocumentCreation();
@@ -398,6 +434,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(409);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(prismaMock.documentUploadIntent.updateMany).not.toHaveBeenCalled();
     expect(getBlobMock).not.toHaveBeenCalled();
     expectNoDocumentCreation();
@@ -413,6 +453,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(409);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(prismaMock.documentUploadIntent.updateMany).not.toHaveBeenCalled();
     expect(getBlobMock).not.toHaveBeenCalled();
     expectNoDocumentCreation();
@@ -422,6 +466,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(201);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expectClaimedIntent();
 
@@ -438,6 +486,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(409);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(getBlobMock).not.toHaveBeenCalled();
     expectNoDocumentCreation();
     expect(prismaMock.$transaction).not.toHaveBeenCalled();
@@ -449,6 +501,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(getBlobMock).toHaveBeenCalledWith(
       pathname,
@@ -483,6 +539,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expectNoDocumentCreation();
   });
 
@@ -495,6 +555,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expectNoDocumentCreation();
   });
 
@@ -509,6 +573,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expectNoDocumentCreation();
   });
 
@@ -523,6 +591,10 @@ describe("POST /api/documents/finalize", () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(400);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expectNoDocumentCreation();
   });
 
@@ -543,6 +615,10 @@ it("rejects invalid file bytes without creating a Document", async () => {
   );
 
   expect(response.status).toBe(400);
+  expect(response.headers.get("Cache-Control"))
+    .toBe("private, no-store, max-age=0");
+  expect(response.headers.get("Pragma"))
+    .toBe("no-cache");
   expectNoDocumentCreation();
 });
 
@@ -563,6 +639,10 @@ it("rejects invalid file bytes without creating a Document", async () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(201);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
 
@@ -597,6 +677,10 @@ it("rejects invalid file bytes without creating a Document", async () => {
     );
 
     expect(response.status).toBe(201);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
   });
 
   it("does not report success if the final intent transition cannot be completed", async () => {
@@ -607,6 +691,10 @@ it("rejects invalid file bytes without creating a Document", async () => {
     const response = await POST(createRequest(validPdf));
 
     expect(response.status).toBe(500);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
     expect(prismaMock.$transaction).toHaveBeenCalledTimes(1);
   });
 

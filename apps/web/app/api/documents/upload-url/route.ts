@@ -1,6 +1,7 @@
 
 import { randomUUID } from "node:crypto";
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { privateJson } from "@/lib/http/privateResponse";
 import { issueSignedToken, presignUrl } from "@vercel/blob";
 
 import {
@@ -40,7 +41,7 @@ const ALLOWED_DOCUMENT_TYPES = [
 ] as const;
 
 function errorResponse(message: string, status: number) {
-  return NextResponse.json({ error: message }, { status });
+  return privateJson({ error: message }, { status });
 }
 
 export async function POST(request: NextRequest) {
@@ -198,7 +199,7 @@ export async function POST(request: NextRequest) {
       },
     );
 
-    return NextResponse.json(
+    return privateJson(
       {
         uploadUrl: presignedUrl,
         pathname,
@@ -207,10 +208,6 @@ export async function POST(request: NextRequest) {
         maxFileSize: fileSize,
       },
       {
-        headers: {
-          "Cache-Control": "private, no-store, max-age=0",
-          Pragma: "no-cache",
-        },
       },
     );
   } catch {

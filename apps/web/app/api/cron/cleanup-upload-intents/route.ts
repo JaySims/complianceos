@@ -1,5 +1,6 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { privateJson } from "@/lib/http/privateResponse";
 
 import {
   cleanupExpiredUploadIntents,
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
   const cronSecret = process.env.CRON_SECRET;
 
   if (!cronSecret) {
-    return NextResponse.json(
+    return privateJson(
       { error: "Scheduled cleanup is not configured." },
       { status: 503 },
     );
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
   const authorization = request.headers.get("authorization");
 
   if (authorization !== `Bearer ${cronSecret}`) {
-    return NextResponse.json(
+    return privateJson(
       { error: "Unauthorized." },
       { status: 401 },
     );
@@ -29,20 +30,17 @@ export async function GET(request: NextRequest) {
   try {
     const result = await cleanupExpiredUploadIntents();
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: true,
         ...result,
       },
       {
         status: 200,
-        headers: {
-          "Cache-Control": "no-store",
-        },
       },
     );
   } catch {
-    return NextResponse.json(
+    return privateJson(
       { error: "Upload-intent cleanup failed." },
       { status: 500 },
     );

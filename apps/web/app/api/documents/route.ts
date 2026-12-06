@@ -1,5 +1,6 @@
 
-import { NextRequest, NextResponse } from "next/server";
+import { NextRequest } from "next/server";
+import { privateJson } from "@/lib/http/privateResponse";
 
 import {
   canReadOrganizationWorkflow,
@@ -10,13 +11,10 @@ import { prisma } from "@/lib/prisma";
 export const runtime = "nodejs";
 
 function errorResponse(message: string, status: number) {
-  return NextResponse.json(
+  return privateJson(
     { error: message },
     {
       status,
-      headers: {
-        "Cache-Control": "private, no-store, max-age=0",
-      },
     },
   );
 }
@@ -67,15 +65,12 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(
+    return privateJson(
       {
         documents,
       },
       {
         status: 200,
-        headers: {
-          "Cache-Control": "private, no-store, max-age=0",
-        },
       },
     );
   } catch {

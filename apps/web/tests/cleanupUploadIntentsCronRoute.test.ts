@@ -60,6 +60,10 @@ describe("upload-intent cleanup cron route", () => {
     );
 
     expect(response.status).toBe(503);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       error: "Scheduled cleanup is not configured.",
@@ -74,6 +78,10 @@ describe("upload-intent cleanup cron route", () => {
     const response = await GET(createRequest());
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       error: "Unauthorized.",
@@ -90,6 +98,10 @@ describe("upload-intent cleanup cron route", () => {
     );
 
     expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(
       cleanupExpiredUploadIntentsMock,
@@ -102,6 +114,10 @@ describe("upload-intent cleanup cron route", () => {
     );
 
     expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       success: true,
@@ -118,7 +134,7 @@ describe("upload-intent cleanup cron route", () => {
     ).toHaveBeenCalledTimes(1);
 
     expect(response.headers.get("Cache-Control")).toBe(
-      "no-store",
+      "private, no-store, max-age=0",
     );
   });
 
@@ -132,6 +148,10 @@ describe("upload-intent cleanup cron route", () => {
     );
 
     expect(response.status).toBe(500);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
 
     expect(await response.json()).toEqual({
       error: "Upload-intent cleanup failed.",
