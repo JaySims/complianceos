@@ -89,12 +89,15 @@ function verifyUploadIntent(
   }
 
   try {
-    const decoded = jwt.verify(token, secret);
+    const decoded = jwt.verify(token, secret, {
+      algorithms: ["HS256"],
+    });
 
     if (
       typeof decoded !== "object" ||
       decoded === null ||
       decoded.purpose !== "compliance-document-upload" ||
+      typeof decoded.exp !== "number" ||
       typeof decoded.intentId !== "string" ||
       decoded.intentId.length === 0 ||
       typeof decoded.userId !== "string" ||

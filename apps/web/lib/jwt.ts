@@ -1,25 +1,63 @@
-
 import jwt from "jsonwebtoken";
 
-const JWT_SECRET = process.env.JWT_SECRET!;
+export const SESSION_TOKEN_PURPOSE = "compliance-session";
+export const UPLOAD_TOKEN_PURPOSE = "compliance-document-upload";
 
-export function createToken(payload: object) {
-  return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: "7d",
-  });
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+
+  if (!secret || !secret.trim()) {
+    throw new Error("JWT_SECRET is not configured.");
+  }
+
+  return secret;
 }
 
-/**
- * Signs a short-lived token for a specific, authorized workflow.
- * The caller must include a purpose field and validate every
- * relevant claim when verifying the token.
- */
+export function createToken(payload: object) {
+  return jwt.sign(
+    {
+      ...payload,
+      purpose: SESSION_TOKEN_PURPOSE,
+    },
+    getJwtSecret(),
+    {
+      algorithm: "HS256",
+      expiresIn: "7d",
+    },
+  );
+}
+
 export function createUploadIntentToken(payload: object) {
-  return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: "10m",
-  });
+  return jwt.sign(
+    {
+      ...payload,
+      purpose: UPLOAD_TOKEN_PURPOSE,
+    },
+    getJwtSecret(),
+    {
+      algorithm: "HS256",
+      expiresIn: "10m",
+    },
+  );
 }
 
 export function verifyToken(token: string) {
-  return jwt.verify(token, JWT_SECRET);
+  const decoded = jwt.verify(token, getJwtSecret(), {
+    algorithms: ["HS256"],
+  });
+
+  if (
+    typeof decoded !== "object" ||
+    decoded === null ||
+    decoded.purpose !== SESSION_TOKEN_PURPOSE ||
+    typeof decoded.id !== "string" ||
+    decoded.id.trim().length === 0 ||
+    typeof decoded.email !== "string" ||
+    decoded.email.trim().length === 0 ||
+    typeof decoded.exp !== "number"
+  ) {
+    throw new Error("Invalid session token.");
+  }
+
+  return decoded;
 }

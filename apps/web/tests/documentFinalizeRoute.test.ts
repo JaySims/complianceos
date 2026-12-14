@@ -315,6 +315,111 @@ describe("POST /api/documents/finalize", () => {
     expectNoBlobOrIntentAccess();
   });
 
+  it("rejects a session token for document finalization", async () => {
+    const token = jwt.sign(
+      {
+        id: userId,
+        email: "user@example.test",
+        organizationId,
+        purpose: "compliance-session",
+      },
+      TEST_SECRET,
+      {
+        algorithm: "HS256",
+        expiresIn: "7d",
+      },
+    );
+
+    const response = await POST(
+      createRequest(validPdf, { intentToken: token }),
+    );
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
+
+    expectNoBlobOrIntentAccess();
+  });
+
+  it.each(["HS384", "HS512"] as const)(
+    "rejects an upload token signed using %s",
+    async (algorithm) => {
+      const payload = jwt.decode(
+        createIntentToken(validPdf),
+      ) as jwt.JwtPayload;
+
+      const token = jwt.sign(
+        payload,
+        TEST_SECRET,
+        { algorithm },
+      );
+
+      const response = await POST(
+        createRequest(validPdf, { intentToken: token }),
+      );
+
+      expect(response.status).toBe(401);
+      expect(response.headers.get("Cache-Control"))
+        .toBe("private, no-store, max-age=0");
+      expect(response.headers.get("Pragma"))
+        .toBe("no-cache");
+
+      expectNoBlobOrIntentAccess();
+    },
+  );
+
+  it("rejects an upload token without an expiration claim", async () => {
+    const payload = jwt.decode(
+      createIntentToken(validPdf),
+    ) as jwt.JwtPayload;
+
+    delete payload.exp;
+
+    const token = jwt.sign(
+      payload,
+      TEST_SECRET,
+      { algorithm: "HS256" },
+    );
+
+    const response = await POST(
+      createRequest(validPdf, { intentToken: token }),
+    );
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
+
+    expectNoBlobOrIntentAccess();
+  });
+
+  it("rejects an upload token signed with an incorrect secret", async () => {
+    const payload = jwt.decode(
+      createIntentToken(validPdf),
+    ) as jwt.JwtPayload;
+
+    const token = jwt.sign(
+      payload,
+      "incorrect-test-secret",
+      { algorithm: "HS256" },
+    );
+
+    const response = await POST(
+      createRequest(validPdf, { intentToken: token }),
+    );
+
+    expect(response.status).toBe(401);
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
+
+    expectNoBlobOrIntentAccess();
+  });
+
   it("rejects an expired upload token", async () => {
     const token = jwt.sign(
       {
