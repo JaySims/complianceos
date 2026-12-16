@@ -1,6 +1,10 @@
 "use client";
 
 import {
+  validateNewPassword,
+} from "@/lib/passwordPolicy";
+
+import {
   useState,
 } from "react";
 
@@ -198,16 +202,11 @@ export default function ExecutiveRegistrationWizard() {
      * Password
      */
 
-    if (
-      !formData.password
-    ) {
-      return "Please create your ComplianceOS password.";
-    }
+    const passwordError =
+      validateNewPassword(formData.password);
 
-    if (
-      formData.password.length < 8
-    ) {
-      return "Your password must contain at least 8 characters.";
+    if (passwordError) {
+      return passwordError;
     }
 
     /*

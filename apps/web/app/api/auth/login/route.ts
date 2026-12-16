@@ -1,4 +1,7 @@
-import { NextRequest, NextResponse } from "next/server";
+import { logAuthenticationFailure } from "@/lib/auth/securityLogger";
+import { readJsonObject } from "@/lib/http/readJsonObject";
+import { privateJson } from "@/lib/http/privateResponse";
+import { NextRequest } from "next/server";
 
 import { prisma } from "@/lib/prisma";
 import { verifyPassword } from "@/lib/auth";
@@ -6,12 +9,27 @@ import { createToken } from "@/lib/jwt";
 
 export async function POST(req: NextRequest) {
   try {
-    const body = await req.json();
+    const body = await readJsonObject(req);
+
+    if (!body) {
+      return privateJson(
+        {
+          success: false,
+          message: "Invalid request body.",
+        },
+        { status: 400 },
+      );
+    }
 
     const { email, password } = body;
 
-    if (!email || !password) {
-      return NextResponse.json(
+    if (
+      typeof email !== "string" ||
+      email.trim().length === 0 ||
+      typeof password !== "string" ||
+      password.length === 0
+    ) {
+      return privateJson(
         {
           success: false,
           message: "Email and password are required.",
@@ -30,7 +48,7 @@ export async function POST(req: NextRequest) {
     });
 
     if (!user || !user.password) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: "Invalid email or password.",
@@ -45,7 +63,7 @@ export async function POST(req: NextRequest) {
     );
 
     if (!validPassword) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
           message: "Invalid email or password.",
@@ -61,7 +79,7 @@ export async function POST(req: NextRequest) {
       role: user.role,
     });
 
-    const response = NextResponse.json({
+    const response = privateJson({
       success: true,
       user: {
         id: user.id,
@@ -83,10 +101,10 @@ export async function POST(req: NextRequest) {
     });
 
     return response;
-  } catch (error) {
-    console.error(error);
+  } catch {
+    logAuthenticationFailure("login");
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         message: "Login failed.",

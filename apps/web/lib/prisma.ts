@@ -1,3 +1,4 @@
+import { getDatabaseLogLevels } from "@/lib/databaseLoggingPolicy";
 import { PrismaClient } from "@prisma/client";
 
 const globalForPrisma = globalThis as unknown as {
@@ -7,7 +8,7 @@ const globalForPrisma = globalThis as unknown as {
 export const prisma =
   globalForPrisma.prisma ??
   new PrismaClient({
-    log: ["error", "warn"],
+    log: getDatabaseLogLevels(),
   });
 
 if (process.env.NODE_ENV !== "production") {

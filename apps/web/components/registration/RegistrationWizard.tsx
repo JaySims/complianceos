@@ -3,6 +3,10 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import {
+  validateNewPassword,
+} from "@/lib/passwordPolicy";
+
 import ProgressBar from "./ProgressBar";
 import CompanyInformation from "./CompanyInformation";
 import BusinessContacts from "./BusinessContacts";
@@ -46,6 +50,16 @@ export default function RegistrationWizard() {
   const totalSteps = 7;
 
   function nextStep() {
+    if (step === 2) {
+      const passwordError =
+        validateNewPassword(formData.password);
+
+      if (passwordError) {
+        alert(passwordError);
+        return;
+      }
+    }
+
     if (step < totalSteps) {
       setStep(step + 1);
     }
@@ -58,6 +72,19 @@ export default function RegistrationWizard() {
   }
 
   async function finishRegistration() {
+    if (loading) {
+      return;
+    }
+
+    const passwordError =
+      validateNewPassword(formData.password);
+
+    if (passwordError) {
+      alert(passwordError);
+      setStep(2);
+      return;
+    }
+
     try {
       setLoading(true);
 

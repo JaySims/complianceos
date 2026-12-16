@@ -3,6 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
+import {
+  validateNewPassword,
+  PASSWORD_REQUIREMENTS,
+} from "@/lib/passwordPolicy";
+
 export default function SignupPage() {
   const router = useRouter();
 
@@ -22,6 +27,11 @@ export default function SignupPage() {
     employees: "",
   });
 
+  const passwordError =
+    form.password.length > 0
+      ? validateNewPassword(form.password)
+      : null;
+
   function handleChange(
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
   ) {
@@ -35,6 +45,18 @@ export default function SignupPage() {
     e: React.FormEvent
   ) {
     e.preventDefault();
+
+    if (loading) {
+      return;
+    }
+
+    const validationError =
+      validateNewPassword(form.password);
+
+    if (validationError) {
+      alert(validationError);
+      return;
+    }
 
     try {
       setLoading(true);
@@ -120,12 +142,30 @@ export default function SignupPage() {
           <input
             name="password"
             type="password"
-            placeholder="Password"
+            placeholder="Create a strong passphrase"
+            autoComplete="new-password"
+            aria-describedby="signup-password-requirements"
+            aria-invalid={Boolean(passwordError)}
             className="w-full border rounded-lg p-4"
             value={form.password}
             onChange={handleChange}
             required
           />
+
+          <div id="signup-password-requirements">
+            <p className="text-sm text-slate-600">
+              {PASSWORD_REQUIREMENTS}
+            </p>
+
+            {passwordError && (
+              <p
+                role="status"
+                className="mt-2 text-sm font-medium text-amber-700"
+              >
+                {passwordError}
+              </p>
+            )}
+          </div>
 
           <hr />
 

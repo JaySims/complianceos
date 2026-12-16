@@ -1,6 +1,13 @@
 "use client";
 
-import { RegistrationData } from "./RegistrationWizard";
+import type {
+  RegistrationData,
+} from "./RegistrationWizard";
+
+import {
+  validateNewPassword,
+  PASSWORD_REQUIREMENTS,
+} from "@/lib/passwordPolicy";
 
 type Props = {
   formData: RegistrationData;
@@ -13,6 +20,11 @@ export default function BusinessContacts({
   formData,
   setFormData,
 }: Props) {
+  const passwordError =
+    formData.password.length > 0
+      ? validateNewPassword(formData.password)
+      : null;
+
   return (
     <div className="space-y-8">
 
@@ -67,13 +79,20 @@ export default function BusinessContacts({
         </div>
 
         <div>
-          <label className="block text-sm font-medium mb-2">
+          <label
+            htmlFor="legacy-registration-password"
+            className="block text-sm font-medium mb-2"
+          >
             Password
           </label>
 
           <input
             type="password"
-            placeholder="Create Password"
+            id="legacy-registration-password"
+            autoComplete="new-password"
+            aria-describedby="legacy-password-requirements"
+            aria-invalid={Boolean(passwordError)}
+            placeholder="Create a strong passphrase"
             className="w-full border rounded-lg p-3"
             value={formData.password}
             onChange={(e) =>
@@ -83,6 +102,24 @@ export default function BusinessContacts({
               })
             }
           />
+
+          <div
+            id="legacy-password-requirements"
+            className="mt-2"
+          >
+            <p className="text-sm text-slate-600">
+              {PASSWORD_REQUIREMENTS}
+            </p>
+
+            {passwordError && (
+              <p
+                role="status"
+                className="mt-2 text-sm font-medium text-amber-700"
+              >
+                {passwordError}
+              </p>
+            )}
+          </div>
         </div>
 
       </div>

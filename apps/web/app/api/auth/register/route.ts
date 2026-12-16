@@ -1,8 +1,8 @@
-
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
+import { logAuthenticationFailure } from "@/lib/auth/securityLogger";
+import { readJsonObject } from "@/lib/http/readJsonObject";
+import { privateJson } from "@/lib/http/privateResponse";
+import { NextRequest } from "next/server";
+import { validateNewPassword } from "@/lib/passwordPolicy";
 
 import {
   Prisma,
@@ -139,9 +139,19 @@ export async function POST(
      * ========================================================
      */
 
-    const body =
-      (await req.json()) as
-        RegistrationRequest;
+    const parsedBody = await readJsonObject(req);
+
+    if (!parsedBody) {
+      return privateJson(
+        {
+          success: false,
+          message: "Invalid request body.",
+        },
+        { status: 400 },
+      );
+    }
+
+    const body: RegistrationRequest = parsedBody;
 
     const fullName =
       normalizeRequiredString(
@@ -154,9 +164,9 @@ export async function POST(
       ).toLowerCase();
 
     const password =
-      normalizeRequiredString(
-        body.password
-      );
+      typeof body.password === "string"
+        ? body.password
+        : "";
 
     const companyName =
       normalizeRequiredString(
@@ -205,7 +215,7 @@ export async function POST(
       !password ||
       !companyName
     ) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
 
@@ -225,20 +235,18 @@ export async function POST(
      * ========================================================
      */
 
-    if (
-      password.length < 8
-    ) {
-      return NextResponse.json(
+    const passwordError =
+      validateNewPassword(password);
+
+    if (passwordError) {
+      return privateJson(
         {
           success: false,
-
-          message:
-            "Password must contain at least 8 characters.",
+          message: passwordError,
         },
-
         {
           status: 400,
-        }
+        },
       );
     }
 
@@ -260,7 +268,7 @@ export async function POST(
       });
 
     if (existingUser) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
 
@@ -407,34 +415,29 @@ export async function POST(
               },
             });
 
+          /*
+           * Generate the session token before committing.
+           * A signing failure must reject the transaction.
+           * The token is not sent until the transaction succeeds.
+           */
+          const token =
+            createToken({
+              id: user.id,
+              email: user.email,
+              organizationId: organization.id,
+              role: user.role,
+            });
+
           return {
             organization,
             user,
             membership,
+            token,
           };
         }
       );
 
-    /*
-     * ========================================================
-     * AUTHENTICATION TOKEN
-     * ========================================================
-     */
-
-    const token =
-      createToken({
-        id:
-          result.user.id,
-
-        email:
-          result.user.email,
-
-        organizationId:
-          result.organization.id,
-
-        role:
-          result.user.role,
-      });
+    const token = result.token;
 
     /*
      * ========================================================
@@ -447,7 +450,7 @@ export async function POST(
      */
 
     const response =
-      NextResponse.json(
+      privateJson(
         {
           success: true,
 
@@ -539,7 +542,7 @@ export async function POST(
         Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
 
@@ -553,12 +556,9 @@ export async function POST(
       );
     }
 
-    console.error(
-      "Registration failed:",
-      error
-    );
+    logAuthenticationFailure("register");
 
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
 

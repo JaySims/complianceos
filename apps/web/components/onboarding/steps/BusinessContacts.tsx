@@ -19,10 +19,22 @@ type Props = {
   >;
 };
 
+import {
+  validateNewPassword,
+  PASSWORD_REQUIREMENTS,
+} from "@/lib/passwordPolicy";
+
+import type { ChangeEvent } from "react";
+
 export default function BusinessContacts({
   formData,
   setFormData,
 }: Props) {
+  const passwordError =
+    formData.password.length > 0
+      ? validateNewPassword(formData.password)
+      : null;
+
   const passwordMismatch =
     formData.confirmPassword.length > 0 &&
     formData.password !==
@@ -76,7 +88,7 @@ export default function BusinessContacts({
             value={
               formData.fullName
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,
@@ -95,7 +107,7 @@ export default function BusinessContacts({
             value={
               formData.email
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,
@@ -139,11 +151,11 @@ export default function BusinessContacts({
           <ExecutiveInput
             label="Password"
             type="password"
-            placeholder="Minimum 8 characters"
+            placeholder="Create a strong passphrase"
             value={
               formData.password
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,
@@ -162,7 +174,7 @@ export default function BusinessContacts({
             value={
               formData.confirmPassword
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,
@@ -176,13 +188,17 @@ export default function BusinessContacts({
 
         </div>
 
-        {formData.password.length > 0 &&
-          formData.password.length < 8 && (
+        <p className="mt-4 text-sm text-slate-600">
+          {PASSWORD_REQUIREMENTS}
+        </p>
 
-          <p className="mt-4 text-sm font-medium text-amber-700">
-            Your password must contain at least 8 characters.
+        {passwordError && (
+          <p
+            role="status"
+            className="mt-2 text-sm font-medium text-amber-700"
+          >
+            {passwordError}
           </p>
-
         )}
 
         {passwordMismatch && (
@@ -213,7 +229,7 @@ export default function BusinessContacts({
             value={
               formData.phone ?? ""
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,
@@ -232,7 +248,7 @@ export default function BusinessContacts({
               formData.complianceOfficer ??
               ""
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,
@@ -251,7 +267,7 @@ export default function BusinessContacts({
               formData.financeContact ??
               ""
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,
@@ -269,7 +285,7 @@ export default function BusinessContacts({
             value={
               formData.address ?? ""
             }
-            onChange={(e: any) =>
+            onChange={(e: ChangeEvent<HTMLInputElement>) =>
               setFormData(
                 (current) => ({
                   ...current,

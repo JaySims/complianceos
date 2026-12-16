@@ -1,7 +1,23 @@
 import bcrypt from "bcryptjs";
 
+import {
+  validateNewPassword,
+} from "@/lib/passwordPolicy";
+
+const PASSWORD_HASH_ROUNDS = 12;
+
 export async function hashPassword(password: string) {
-  return await bcrypt.hash(password, 12);
+  const passwordError =
+    validateNewPassword(password);
+
+  if (passwordError) {
+    throw new Error(passwordError);
+  }
+
+  return await bcrypt.hash(
+    password,
+    PASSWORD_HASH_ROUNDS,
+  );
 }
 
 export async function verifyPassword(
