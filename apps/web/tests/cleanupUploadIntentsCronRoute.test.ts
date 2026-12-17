@@ -17,6 +17,18 @@ vi.mock("@/lib/documents/cleanupExpiredUploadIntents", () => ({
   cleanupExpiredUploadIntents: cleanupExpiredUploadIntentsMock,
 }));
 
+const { authenticationCleanupMock } = vi.hoisted(() => ({
+  authenticationCleanupMock: vi.fn(),
+}));
+
+vi.mock(
+  "@/lib/auth/cleanupExpiredAuthenticationRateLimits",
+  () => ({
+    cleanupExpiredAuthenticationRateLimits:
+      authenticationCleanupMock,
+  }),
+);
+
 import {
   GET,
 } from "@/app/api/cron/cleanup-upload-intents/route";
@@ -35,7 +47,12 @@ function createRequest(authorization?: string) {
 
 describe("upload-intent cleanup cron route", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
+
+    authenticationCleanupMock.mockResolvedValue({
+      deleted: 4,
+      batches: 2,
+    });
     process.env.CRON_SECRET = "test-cron-secret";
 
     cleanupExpiredUploadIntentsMock.mockResolvedValue({
@@ -72,6 +89,9 @@ describe("upload-intent cleanup cron route", () => {
     expect(
       cleanupExpiredUploadIntentsMock,
     ).not.toHaveBeenCalled();
+
+    expect(authenticationCleanupMock)
+      .not.toHaveBeenCalled();
   });
 
   it("rejects requests without authorization", async () => {
@@ -90,6 +110,9 @@ describe("upload-intent cleanup cron route", () => {
     expect(
       cleanupExpiredUploadIntentsMock,
     ).not.toHaveBeenCalled();
+
+    expect(authenticationCleanupMock)
+      .not.toHaveBeenCalled();
   });
 
   it("rejects an incorrect cron secret", async () => {
@@ -106,6 +129,9 @@ describe("upload-intent cleanup cron route", () => {
     expect(
       cleanupExpiredUploadIntentsMock,
     ).not.toHaveBeenCalled();
+
+    expect(authenticationCleanupMock)
+      .not.toHaveBeenCalled();
   });
 
   it("runs cleanup when authorization is valid", async () => {
@@ -121,6 +147,10 @@ describe("upload-intent cleanup cron route", () => {
 
     expect(await response.json()).toEqual({
       success: true,
+      authenticationRateLimits: {
+        deleted: 4,
+        batches: 2,
+      },
       examined: 5,
       claimed: 3,
       deleted: 2,
@@ -132,6 +162,9 @@ describe("upload-intent cleanup cron route", () => {
     expect(
       cleanupExpiredUploadIntentsMock,
     ).toHaveBeenCalledTimes(1);
+
+    expect(authenticationCleanupMock)
+      .toHaveBeenCalledTimes(1);
 
     expect(response.headers.get("Cache-Control")).toBe(
       "private, no-store, max-age=0",
@@ -156,5 +189,36 @@ describe("upload-intent cleanup cron route", () => {
     expect(await response.json()).toEqual({
       error: "Upload-intent cleanup failed.",
     });
+
+    expect(authenticationCleanupMock)
+      .toHaveBeenCalledTimes(1);
+  });
+
+  it("preserves document cleanup when authentication cleanup fails", async () => {
+    authenticationCleanupMock.mockRejectedValue(
+      new Error("Sensitive internal database detail"),
+    );
+
+    const response = await GET(
+      createRequest("Bearer test-cron-secret"),
+    );
+
+    expect(response.status).toBe(500);
+
+    expect(response.headers.get("Cache-Control"))
+      .toBe("private, no-store, max-age=0");
+
+    expect(response.headers.get("Pragma"))
+      .toBe("no-cache");
+
+    expect(await response.json()).toEqual({
+      error: "Authentication rate-limit cleanup failed.",
+    });
+
+    expect(cleanupExpiredUploadIntentsMock)
+      .toHaveBeenCalledTimes(1);
+
+    expect(authenticationCleanupMock)
+      .toHaveBeenCalledTimes(1);
   });
 });

@@ -1,3 +1,4 @@
+import { enforceAuthenticationRateLimit } from "@/lib/auth/enforceAuthenticationRateLimit";
 import { logAuthenticationFailure } from "@/lib/auth/securityLogger";
 import { readJsonObject } from "@/lib/http/readJsonObject";
 import { privateJson } from "@/lib/http/privateResponse";
@@ -255,6 +256,16 @@ export async function POST(
      * DUPLICATE USER CHECK
      * ========================================================
      */
+
+    const rateLimitResponse =
+      await enforceAuthenticationRateLimit(
+        "REGISTER",
+        body.email,
+      );
+
+    if (rateLimitResponse) {
+      return rateLimitResponse;
+    }
 
     const existingUser =
       await prisma.user.findUnique({

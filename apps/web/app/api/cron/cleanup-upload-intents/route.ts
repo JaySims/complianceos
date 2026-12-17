@@ -6,6 +6,10 @@ import {
   cleanupExpiredUploadIntents,
 } from "@/lib/documents/cleanupExpiredUploadIntents";
 
+import {
+  cleanupExpiredAuthenticationRateLimits,
+} from "@/lib/auth/cleanupExpiredAuthenticationRateLimits";
+
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
@@ -27,22 +31,32 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  try {
-    const result = await cleanupExpiredUploadIntents();
+  const [documents, authentication] =
+    await Promise.allSettled([
+      cleanupExpiredUploadIntents(),
+      cleanupExpiredAuthenticationRateLimits(),
+    ]);
 
-    return privateJson(
-      {
-        success: true,
-        ...result,
-      },
-      {
-        status: 200,
-      },
-    );
-  } catch {
+  if (documents.status === "rejected") {
     return privateJson(
       { error: "Upload-intent cleanup failed." },
       { status: 500 },
     );
   }
+
+  if (authentication.status === "rejected") {
+    return privateJson(
+      { error: "Authentication rate-limit cleanup failed." },
+      { status: 500 },
+    );
+  }
+
+  return privateJson(
+    {
+      success: true,
+      ...documents.value,
+      authenticationRateLimits: authentication.value,
+    },
+    { status: 200 },
+  );
 }

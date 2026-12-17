@@ -35,6 +35,16 @@ vi.mock("@/lib/jwt", () => ({
   createToken: mocks.createToken,
 }));
 
+// Existing authentication tests isolate the rate-limit guard.
+// Dedicated route tests verify enforcement separately.
+vi.mock(
+  "@/lib/auth/enforceAuthenticationRateLimit",
+  () => ({
+    enforceAuthenticationRateLimit:
+      async () => null,
+  }),
+);
+
 import { POST as login } from "@/app/api/auth/login/route";
 import { POST as register } from "@/app/api/auth/register/route";
 import { POST as logout } from "@/app/api/auth/logout/route";
