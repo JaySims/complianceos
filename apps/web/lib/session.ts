@@ -75,6 +75,24 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
     return null;
   }
 
+  // A primary organisation identifier alone does not grant access.
+  // The current database membership must remain active.
+  const membership = await prisma.organizationMember.findUnique({
+    where: {
+      userId_organizationId: {
+        userId: user.id,
+        organizationId: user.organizationId,
+      },
+    },
+    select: {
+      active: true,
+    },
+  });
+
+  if (!membership?.active) {
+    return null;
+  }
+
   return {
     id: user.id,
     email: user.email,

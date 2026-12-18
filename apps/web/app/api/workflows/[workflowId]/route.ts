@@ -627,6 +627,9 @@ export async function DELETE(
       where: {
         id:
           existing.id,
+
+        organizationId:
+          access.context.organization.id,
       },
     });
 

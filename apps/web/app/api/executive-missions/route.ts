@@ -959,6 +959,9 @@ export async function PATCH(
         where: {
           id:
             existingMission.id,
+
+          organizationId:
+            organization.id,
         },
 
         data: {
