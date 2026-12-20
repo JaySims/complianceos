@@ -20,7 +20,7 @@ export function buildExecutiveBrain(input: any) {
     buildExecutiveConfidenceMatrix({
 
       historicalConfidence:
-        input.forecast.confidence,
+        input.memory.historicalConfidence,
 
       dnaConfidence:
         input.dna.executiveConfidence,
@@ -34,7 +34,10 @@ export function buildExecutiveBrain(input: any) {
     });
 
   const queue =
-    buildExecutiveActionQueue([
+    buildExecutiveActionQueue(
+      confidence.overallConfidence === null
+        ? []
+        : [
       {
 
         title:
@@ -44,7 +47,7 @@ export function buildExecutiveBrain(input: any) {
           "Today",
 
         businessValue:
-          input.forecast.projectedOpportunityValue,
+          input.forecast.projectedValue,
 
         confidence:
           confidence.overallConfidence,

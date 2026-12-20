@@ -1,11 +1,13 @@
+import { isConfidenceScore } from "@/lib/orchestrator/executiveConfidenceMatrix";
+
 export type ExecutiveSessionSummaryInput = {
   previousTrust: number;
 
   currentTrust: number;
 
-  previousConfidence: number;
+  previousConfidence: number | null;
 
-  currentConfidence: number;
+  currentConfidence: number | null;
 
   completedMission: string;
 
@@ -19,7 +21,7 @@ export type ExecutiveSessionSummary = {
 
   trustChange: number;
 
-  confidenceChange: number;
+  confidenceChange: number | null;
 };
 
 /*
@@ -49,10 +51,13 @@ export function buildExecutiveSessionSummary(
     );
 
   const confidenceChange =
-    calculateChange(
-      input.previousConfidence,
-      input.currentConfidence
-    );
+    isConfidenceScore(input.previousConfidence) &&
+    isConfidenceScore(input.currentConfidence)
+      ? calculateChange(
+          input.previousConfidence,
+          input.currentConfidence
+        )
+      : null;
 
   const summary =
     buildSessionNarrative({
@@ -76,7 +81,7 @@ type SessionNarrativeInput =
   ExecutiveSessionSummaryInput & {
     trustChange: number;
 
-    confidenceChange: number;
+    confidenceChange: number | null;
   };
 
 function buildSessionNarrative(
@@ -131,6 +136,13 @@ function buildSessionNarrative(
    */
 
   if (
+    input.confidenceChange === null ||
+    !isConfidenceScore(input.currentConfidence)
+  ) {
+    statements.push(
+      "Executive confidence change is unavailable until comparable confidence measurements exist."
+    );
+  } else if (
     input.confidenceChange > 0
   ) {
     statements.push(

@@ -31,6 +31,11 @@ export default function AIMorningBriefing() {
   const executive =
     buildExecutiveDemo();
 
+  const confidenceDisplay =
+    executive.confidence.overallConfidence === null
+      ? "Unavailable"
+      : `${executive.confidence.overallConfidence}%`;
+
   const session =
     buildExecutiveSessionSummary({
       previousTrust: 89,
@@ -83,7 +88,7 @@ export default function AIMorningBriefing() {
             </h1>
 
             <p className="mt-5 max-w-3xl text-lg leading-8 text-slate-300">
-              Executive AI completed its overnight organisational analysis.
+              Demonstration data — not a verified assessment of your organisation.
             </p>
 
           </div>
@@ -129,7 +134,7 @@ export default function AIMorningBriefing() {
               <BrainCircuit className="h-7 w-7" />
             }
             title="Executive Confidence"
-            value={`${executive.confidence.overallConfidence}%`}
+            value={confidenceDisplay}
             colour="from-blue-500 to-cyan-400"
           />
 
@@ -202,7 +207,7 @@ export default function AIMorningBriefing() {
 
                 <SnapshotRow
                   label="Executive Confidence"
-                  value={`${executive.confidence.overallConfidence}%`}
+                  value={confidenceDisplay}
                 />
 
               </div>
@@ -253,7 +258,11 @@ export default function AIMorningBriefing() {
 
                 <SnapshotRow
                   label="Confidence Change"
-                  value={`${session.confidenceChange}%`}
+                  value={
+                    session.confidenceChange === null
+                      ? "Unavailable"
+                      : `${session.confidenceChange}%`
+                  }
                 />
 
                 <SnapshotRow
