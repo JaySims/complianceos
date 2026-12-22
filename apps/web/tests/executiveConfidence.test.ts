@@ -1,3 +1,5 @@
+import { buildDashboardSummary } from "@/lib/dashboard/dashboardSummary";
+
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -113,13 +115,25 @@ describe("Executive confidence", () => {
   });
 
   it("renders the actual Morning Briefing honestly", () => {
+    const summary = buildDashboardSummary({
+      viewerName: "QA Administrator",
+      organizationName: "QA Organisation",
+      documentsCount: 1,
+      assessmentsCount: 0,
+      records: [],
+    });
+
     const html = renderToStaticMarkup(
-      createElement(AIMorningBriefing)
+      createElement(AIMorningBriefing, { summary })
     );
 
     expect(html).not.toContain("NaN%");
     expect(html).not.toContain("null%");
-    expect(html.match(/>Unavailable</g)).toHaveLength(3);
-    expect(html).toContain("Demonstration data");
+    expect(html).toContain("Unavailable");
+    expect(html).toContain("QA Administrator");
+    expect(html).toContain("QA Organisation");
+    expect(html).not.toContain("Simphiwe");
+    expect(html).not.toContain("R18");
+
   });
 });

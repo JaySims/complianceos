@@ -1,9 +1,7 @@
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
+import type { NextRequest } from "next/server";
 
 import { prisma } from "@/lib/prisma";
+import { privateJson } from "@/lib/http/privateResponse";
 
 import {
   canReadOrganizationWorkflow,
@@ -11,31 +9,9 @@ import {
   type OrganizationAccessFailureReason,
 } from "@/lib/auth/organizationAccess";
 
-/*
- * ============================================================
- * COMPLIANCEOS DASHBOARD API
- * ============================================================
- *
- * SECURITY MODEL
- *
- * The dashboard never trusts organizationId supplied by the
- * browser or stored inside the JWT as organization authority.
- *
- * Authorization chain:
- *
- * JWT
- *   ↓
- * authenticated database User
- *   ↓
- * active OrganizationMember
- *   ↓
- * authorized Organization
- *   ↓
- * organization-scoped dashboard data
- *
- * PostgreSQL organization membership is authoritative.
- * ============================================================
- */
+import {
+  buildDashboardSummary,
+} from "@/lib/dashboard/dashboardSummary";
 
 function organizationAccessFailure(
   reason: OrganizationAccessFailureReason
@@ -46,294 +22,96 @@ function organizationAccessFailure(
     reason === "INVALID_IDENTITY" ||
     reason === "USER_NOT_FOUND";
 
-  return NextResponse.json(
+  return privateJson(
     {
       success: false,
-
       message: unauthenticated
         ? "Unauthorized"
         : "Organisation access denied.",
-
-      reason,
     },
-    {
-      status: unauthenticated
-        ? 401
-        : 403,
-    }
+    { status: unauthenticated ? 401 : 403 }
   );
 }
 
-/*
- * ============================================================
- * GET
- * ============================================================
- *
- * Returns dashboard information only for the organization
- * resolved through the authenticated user's active database
- * membership.
- *
- * READ AUTHORITY
- *
- * OWNER
- * ADMIN
- * MANAGER
- * AUDITOR
- * MEMBER
- * ============================================================
- */
-
-export async function GET(
-  req: NextRequest
-) {
+export async function GET(request: NextRequest) {
   try {
-    /*
-     * Resolve authenticated organization authority.
-     */
-
-    const access =
-      await resolveOrganizationAccess(
-        req
-      );
+    const access = await resolveOrganizationAccess(request);
 
     if (!access.authorized) {
-      return organizationAccessFailure(
-        access.reason
-      );
+      return organizationAccessFailure(access.reason);
     }
 
-    /*
-     * Dashboard access is currently aligned with organization
-     * workflow read authority.
-     *
-     * This means AUDITOR may inspect organization dashboard
-     * state while remaining unable to perform protected write
-     * operations elsewhere.
-     */
-
-    if (
-      !canReadOrganizationWorkflow(
-        access.context
-      )
-    ) {
-      return NextResponse.json(
+    if (!canReadOrganizationWorkflow(access.context)) {
+      return privateJson(
         {
           success: false,
-
-          message:
-            "You do not have permission to read organisation dashboard data.",
+          message: "Organisation access denied.",
         },
-        {
-          status: 403,
-        }
+        { status: 403 }
       );
     }
 
-    const {
-      user,
-      organization:
-        authorizedOrganization,
-    } = access.context;
+    const { user, organization: authorized } =
+      access.context;
 
-    /*
-     * ========================================================
-     * TENANT-SCOPED ORGANIZATION QUERY
-     * ========================================================
-     *
-     * The organization ID comes exclusively from the
-     * PostgreSQL-backed authorization context.
-     *
-     * Never use an organizationId supplied by:
-     *
-     * - request body
-     * - query parameters
-     * - headers
-     * - JWT organization claims
-     *
-     * as authorization authority here.
-     * ========================================================
-     */
-
-    const organization =
-      await prisma.organization.findUnique({
-        where: {
-          id:
-            authorizedOrganization.id,
-        },
-
-        select: {
-          id: true,
-          name: true,
-          tradingName: true,
-          registrationNumber: true,
-          website: true,
-          industry: true,
-          country: true,
-          employeeCount: true,
-          trustScore: true,
-          complianceScore: true,
-          onboardingCompleted: true,
-          createdAt: true,
-          updatedAt: true,
-
-          documents: {
-            select: {
-              id: true,
-              documentType: true,
-              fileName: true,
-              filePath: true,
-              fileSize: true,
-              mimeType: true,
-              verified: true,
-              uploadedAt: true,
-              organizationId: true,
-            },
-
-            orderBy: {
-              uploadedAt: "desc",
-            },
-          },
-
-          assessments: {
-            select: {
-              id: true,
-              title: true,
-              score: true,
-              status: true,
-              organizationId: true,
-              frameworkId: true,
-              userId: true,
-              createdAt: true,
-              updatedAt: true,
-            },
-
-            orderBy: {
-              createdAt: "desc",
-            },
-          },
-
-          /*
-           * Never return complete User records from this
-           * endpoint.
-           *
-           * In particular, password hashes must remain
-           * server-side.
-           *
-           * Memberships provide the correct organization-
-           * scoped representation of people belonging to the
-           * tenant.
-           */
-
-          members: {
-            where: {
-              active: true,
-            },
-
-            select: {
-              id: true,
-              role: true,
-              active: true,
-              joinedAt: true,
-
-              user: {
-                select: {
-                  id: true,
-                  fullName: true,
-                  email: true,
-                  role: true,
-                },
-              },
-            },
-
-            orderBy: {
-              joinedAt: "asc",
-            },
+    const organization = await prisma.organization.findUnique({
+      where: {
+        id: authorized.id,
+      },
+      select: {
+        name: true,
+        _count: {
+          select: {
+            documents: true,
+            assessments: true,
           },
         },
-      });
+      },
+    });
 
     if (!organization) {
-      /*
-       * This should normally be unreachable because
-       * resolveOrganizationAccess() already resolved an
-       * organization through an active membership.
-       *
-       * Keep the check as a defensive database boundary.
-       */
-
-      return NextResponse.json(
+      return privateJson(
         {
           success: false,
-          message:
-            "Organization not found",
+          message: "Organisation not found.",
         },
-        {
-          status: 404,
-        }
+        { status: 404 }
       );
     }
 
-    /*
-     * Recommendations are user-specific rather than
-     * organization-specific in the current Prisma schema.
-     *
-     * Therefore they must be scoped to the authenticated
-     * database user resolved by the authorization layer.
-     */
-
-    const recommendations =
-      await prisma.recommendation.findMany({
-        where: {
-          userId:
-            user.id,
-        },
-
-        select: {
-          id: true,
-          title: true,
-          description: true,
-          priority: true,
-          completed: true,
-          userId: true,
-          createdAt: true,
-        },
-
-        orderBy: [
-          {
-            completed: "asc",
-          },
-          {
-            priority: "asc",
-          },
-          {
-            createdAt: "desc",
-          },
-        ],
-      });
-
-    return NextResponse.json({
-      success: true,
-
-      organization,
-
-      recommendations,
+    const records = await prisma.workflowProgress.findMany({
+      where: {
+        organizationId: authorized.id,
+      },
+      select: {
+        workflowId: true,
+        completedStepIds: true,
+        progress: true,
+        completed: true,
+      },
     });
-  } catch (error) {
-    console.error(
-      "GET /api/dashboard failed:",
-      error
-    );
 
-    return NextResponse.json(
+    const summary = buildDashboardSummary({
+      viewerName: user.fullName,
+      organizationName: organization.name,
+      documentsCount: organization._count.documents,
+      assessmentsCount: organization._count.assessments,
+      records,
+    });
+
+    return privateJson({
+      success: true,
+      summary,
+    });
+  } catch {
+    console.error("GET /api/dashboard failed");
+
+    return privateJson(
       {
         success: false,
-
-        message:
-          "Unable to load dashboard.",
+        message: "Unable to load dashboard.",
       },
-      {
-        status: 500,
-      }
+      { status: 500 }
     );
   }
 }

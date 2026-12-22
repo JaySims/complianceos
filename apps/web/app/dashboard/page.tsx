@@ -1,40 +1,73 @@
 "use client";
 
-import ExecutiveMorningBriefing from "@/components/morning/AIMorningBriefing";
-import ExecutiveCopilot from "@/components/copilot/ExecutiveCopilot";
+import { useEffect, useState } from "react";
 
-import ExecutiveOpportunityRadar from "@/components/dashboard/ExecutiveOpportunityRadar";
-import BusinessHealthMatrix from "@/components/dashboard/BusinessHealthMatrix";
+import AIMorningBriefing from
+  "@/components/morning/AIMorningBriefing";
 
-import { useExecutiveState } from "@/contexts/ExecutiveStateContext";
+import type { DashboardSummary } from
+  "@/lib/dashboard/dashboardSummary";
 
 export default function DashboardPage() {
-  const { brain } =
-    useExecutiveState();
+  const [summary, setSummary] =
+    useState<DashboardSummary | null>(null);
+
+  const [error, setError] =
+    useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadDashboard() {
+      try {
+        const response = await fetch("/api/dashboard", {
+          credentials: "same-origin",
+          cache: "no-store",
+          redirect: "error",
+        });
+
+        const result = await response.json();
+
+        if (
+          !response.ok ||
+          result.success !== true ||
+          !result.summary
+        ) {
+          throw new Error("Dashboard unavailable.");
+        }
+
+        if (!cancelled) {
+          setSummary(result.summary);
+        }
+      } catch {
+        if (!cancelled) {
+          setError(
+            "Unable to load organisation data. Refresh to try again."
+          );
+        }
+      }
+    }
+
+    void loadDashboard();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   return (
     <main className="min-h-screen space-y-8 bg-slate-50 px-8 py-8">
-
-      {/* Executive AI */}
-
-      <ExecutiveMorningBriefing />
-
-      {/* Executive Copilot */}
-
-      <ExecutiveCopilot />
-
-      {/* Opportunity Radar */}
-
-      <ExecutiveOpportunityRadar
-        opportunities={
-          brain.opportunities
-        }
-      />
-
-      {/* Business Health */}
-
-      <BusinessHealthMatrix />
-
+      {error ? (
+        <p role="alert" className="text-slate-700">
+          {error}
+        </p>
+      ) : summary ? (
+        <AIMorningBriefing summary={summary} />
+      ) : (
+        <p role="status" className="text-slate-700">
+          Loading organisation data...
+        </p>
+      )}
     </main>
   );
 }

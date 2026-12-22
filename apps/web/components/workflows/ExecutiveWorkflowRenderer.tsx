@@ -1,5 +1,7 @@
 "use client";
 
+import React from "react";
+
 import {
   ArrowRight,
   CheckCircle2,
@@ -166,7 +168,7 @@ export default function ExecutiveWorkflowRenderer({
 
                       {completed && (
                         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-\1Self-reported
+                          Self-reported
                         </span>
                       )}
 
@@ -208,7 +210,7 @@ export default function ExecutiveWorkflowRenderer({
                   {completed ? (
                     <>
                       <CheckCircle2 className="h-4 w-4" />
-\1Self-reported
+                      Self-reported
                     </>
                   ) : (
                     <>
