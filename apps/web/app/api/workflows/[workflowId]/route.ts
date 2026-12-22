@@ -1,3 +1,5 @@
+import { deriveWorkflowChecklist } from "@/lib/workflows/workflowChecklist";
+
 import {
   NextRequest,
   NextResponse,
@@ -34,17 +36,6 @@ function isValidWorkflowId(
   );
 }
 
-function normalizeProgress(
-  value: number
-): number {
-  return Math.min(
-    100,
-    Math.max(
-      0,
-      Math.round(value)
-    )
-  );
-}
 
 /*
  * ============================================================
@@ -333,73 +324,26 @@ export async function PUT(
      * ========================================================
      */
 
-    let completedStepIds:
-      | string[]
-      | null = null;
+    const checklist = deriveWorkflowChecklist(
+      workflowId,
+      input.completedStepIds
+    );
 
-    if (
-      Array.isArray(
-        input.completedStepIds
-      )
-    ) {
-      const validStepIds =
-        input.completedStepIds.filter(
-          (
-            value: unknown
-          ): value is string =>
-            typeof value ===
-              "string" &&
-            value.trim().length > 0
-        );
-
-      completedStepIds =
-        Array.from(
-          new Set<string>(
-            validStepIds
-          )
-        );
-    }
-
-    if (!completedStepIds) {
+    if (!checklist) {
       return NextResponse.json(
         {
           success: false,
-
-          message:
-            "completedStepIds must be an array.",
+          message: "Invalid completed workflow steps.",
         },
-
-        {
-          status: 400,
-        }
+        { status: 400 }
       );
     }
 
-    /*
-     * ========================================================
-     * VALIDATE PROGRESS
-     * ========================================================
-     */
-
-    const requestedProgress =
-      typeof input.progress ===
-        "number" &&
-      Number.isFinite(
-        input.progress
-      )
-        ? normalizeProgress(
-            input.progress
-          )
-        : 0;
-
-    /*
-     * Workflow completion may be explicitly
-     * requested or inferred from 100%.
-     */
-
-    const completed =
-      input.completed === true ||
-      requestedProgress >= 100;
+    const {
+      completedStepIds,
+      progress: requestedProgress,
+      completed,
+    } = checklist;
 
     const now =
       new Date();

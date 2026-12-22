@@ -212,12 +212,12 @@ export default function AIMorningBriefing() {
 
               </div>
 
-              <button
-                type="button"
-                className="mt-8 w-full rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-4 font-bold text-white transition-all duration-300 hover:scale-[1.02]"
+              <a
+                href="/workspace/governance"
+                className="mt-8 block w-full rounded-2xl bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-4 text-center font-bold text-white transition-all duration-300 hover:scale-[1.02]"
               >
-                Begin Today's Mission
-              </button>
+                Open Governance Checklist
+              </a>
 
             </div>
 

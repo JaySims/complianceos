@@ -16,12 +16,14 @@ type Props = {
   workflow: ExecutiveWorkflow;
   completedStepIds?: string[];
   onContinue?: (stepId: string) => void;
+  saving?: boolean;
 };
 
 export default function ExecutiveWorkflowRenderer({
   workflow,
   completedStepIds = [],
   onContinue,
+  saving = false,
 }: Props) {
   const completedCount =
     workflow.steps.filter((step) =>
@@ -66,16 +68,17 @@ export default function ExecutiveWorkflowRenderer({
                 {workflow.subtitle}
               </p>
 
+              <p className="mt-3 max-w-2xl text-sm text-slate-300">
+                Self-reported tasks are not verified compliance
+                and do not establish a Digital Trust increase.
+              </p>
+
             </div>
 
           </div>
 
-          <div className="grid min-w-[280px] grid-cols-2 gap-4">
+          <div className="grid min-w-[180px] grid-cols-1 gap-4">
 
-            <Metric
-              label="Trust Gain"
-              value={`+${workflow.trustGain}%`}
-            />
 
             <Metric
               label="Estimated"
@@ -93,7 +96,7 @@ export default function ExecutiveWorkflowRenderer({
           <div className="mb-3 flex items-center justify-between">
 
             <span className="text-sm font-medium text-slate-400">
-              Workflow Progress
+              Task progress
             </span>
 
             <span className="font-bold text-white">
@@ -163,7 +166,7 @@ export default function ExecutiveWorkflowRenderer({
 
                       {completed && (
                         <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                          Completed
+\1Self-reported
                         </span>
                       )}
 
@@ -191,7 +194,7 @@ export default function ExecutiveWorkflowRenderer({
 
                 <button
                   type="button"
-                  disabled={completed}
+                  disabled={completed || saving}
                   onClick={() =>
                     onContinue?.(step.id)
                   }
@@ -205,11 +208,11 @@ export default function ExecutiveWorkflowRenderer({
                   {completed ? (
                     <>
                       <CheckCircle2 className="h-4 w-4" />
-                      Completed
+\1Self-reported
                     </>
                   ) : (
                     <>
-                      Continue
+                      Mark done
                       <ArrowRight className="h-4 w-4" />
                     </>
                   )}
