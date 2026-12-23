@@ -1,6 +1,4 @@
-import {
-  NextResponse,
-} from "next/server";
+import { privateJson } from "@/lib/http/privateResponse";
 
 import type {
   EvidenceCollectionQueryResult,
@@ -97,13 +95,11 @@ export type SerializedEvidenceQueryDocument = {
 export type SerializedEvidenceQueryRecord = {
   id: string;
   title: string;
-  fileUrl: string;
   assessmentId: string;
   documentId: string | null;
   requirementId: string | null;
   status: EvidenceQueryRecord["status"];
   verifiedAt: string | null;
-  verifiedById: string | null;
   notes: string | null;
   createdAt: string;
   updatedAt: string;
@@ -239,9 +235,6 @@ export function serializeEvidenceQueryRecord(
     title:
       evidence.title,
 
-    fileUrl:
-      evidence.fileUrl,
-
     assessmentId:
       evidence.assessmentId,
 
@@ -258,9 +251,6 @@ export function serializeEvidenceQueryRecord(
       evidence.verifiedAt
         ? evidence.verifiedAt.toISOString()
         : null,
-
-    verifiedById:
-      evidence.verifiedById,
 
     notes:
       evidence.notes,
@@ -336,7 +326,7 @@ export function evidenceQueryHttpResponse(
   result: EvidenceQueryResult
 ) {
   if (!result.success) {
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         reason:
@@ -353,7 +343,7 @@ export function evidenceQueryHttpResponse(
     );
   }
 
-  return NextResponse.json(
+  return privateJson(
     {
       success: true,
 
@@ -379,7 +369,7 @@ export function evidenceCollectionQueryHttpResponse(
   result: EvidenceCollectionQueryResult
 ) {
   if (!result.success) {
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
         reason:
@@ -396,7 +386,7 @@ export function evidenceCollectionQueryHttpResponse(
     );
   }
 
-  return NextResponse.json(
+  return privateJson(
     {
       success: true,
 

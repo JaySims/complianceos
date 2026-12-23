@@ -1,6 +1,4 @@
-import {
-  NextResponse,
-} from "next/server";
+import { privateJson } from "@/lib/http/privateResponse";
 
 import {
   EvidenceVerificationStatus,
@@ -146,176 +144,76 @@ function hasOwn(
  * ============================================================
  */
 
+function isEvidenceReference(value: unknown): value is string {
+  return isNonEmptyString(value) &&
+    /^[A-Za-z0-9_-]{1,128}$/.test(value.trim());
+}
+
+function evidenceDownloadPath(documentId: string): string {
+  return `/api/documents/${encodeURIComponent(documentId)}/download`;
+}
+
 export function validateCreateEvidenceHttpInput(
   body: unknown
 ): EvidenceHttpValidationResult<CreateEvidenceInput> {
   if (!isRecord(body)) {
+    return { success: false, message: "Invalid request body." };
+  }
+
+  const allowedKeys = new Set([
+    "assessmentId",
+    "requirementId",
+    "documentId",
+    "title",
+    "notes",
+  ]);
+
+  if (Object.keys(body).some(key => !allowedKeys.has(key))) {
     return {
       success: false,
-      message: "Invalid request body.",
+      message: "Request body contains unsupported fields.",
     };
   }
 
-  if (
-    !isNonEmptyString(
-      body.assessmentId
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "assessmentId is required.",
-    };
+  if (!isEvidenceReference(body.assessmentId)) {
+    return { success: false, message: "A valid assessmentId is required." };
   }
 
-  if (
-    !isNonEmptyString(
-      body.title
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "title is required.",
-    };
+  if (!isEvidenceReference(body.requirementId)) {
+    return { success: false, message: "A valid requirementId is required." };
   }
 
-  if (
-    !isNonEmptyString(
-      body.fileUrl
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "fileUrl is required.",
-    };
+  if (!isEvidenceReference(body.documentId)) {
+    return { success: false, message: "A valid documentId is required." };
   }
 
-  if (
-    hasOwn(body, "requirementId") &&
-    body.requirementId !== undefined &&
-    !isNullableString(
-      body.requirementId
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "requirementId must be a string or null.",
-    };
-  }
-
-  if (
-    typeof body.requirementId === "string" &&
-    body.requirementId.trim().length === 0
-  ) {
-    return {
-      success: false,
-      message:
-        "requirementId cannot be empty.",
-    };
-  }
-
-  if (
-    hasOwn(body, "documentId") &&
-    body.documentId !== undefined &&
-    !isNullableString(
-      body.documentId
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "documentId must be a string or null.",
-    };
-  }
-
-  if (
-    typeof body.documentId === "string" &&
-    body.documentId.trim().length === 0
-  ) {
-    return {
-      success: false,
-      message:
-        "documentId cannot be empty.",
-    };
+  if (!isNonEmptyString(body.title) || body.title.trim().length > 200) {
+    return { success: false, message: "A title of up to 200 characters is required." };
   }
 
   if (
     hasOwn(body, "notes") &&
-    body.notes !== undefined &&
-    !isNullableString(
-      body.notes
-    )
+    (!isNullableString(body.notes) ||
+      (typeof body.notes === "string" && body.notes.length > 4000))
   ) {
-    return {
-      success: false,
-      message:
-        "notes must be a string or null.",
-    };
+    return { success: false, message: "Invalid evidence notes." };
   }
 
-  const input: CreateEvidenceInput = {
-    assessmentId:
-      body.assessmentId.trim(),
+  const documentId = body.documentId.trim();
 
-    title:
-      body.title.trim(),
-
-    fileUrl:
-      body.fileUrl.trim(),
+  const value: CreateEvidenceInput = {
+    assessmentId: body.assessmentId.trim(),
+    requirementId: body.requirementId.trim(),
+    documentId,
+    title: body.title.trim(),
+    fileUrl: evidenceDownloadPath(documentId),
   };
 
-  if (
-    hasOwn(body, "requirementId") &&
-    body.requirementId !== undefined
-  ) {
-    const requirementId =
-      body.requirementId;
-
-    input.requirementId =
-      requirementId === null
-        ? null
-        : typeof requirementId === "string"
-          ? requirementId.trim()
-          : undefined;
+  if (hasOwn(body, "notes")) {
+    value.notes = body.notes as string | null;
   }
 
-  if (
-    hasOwn(body, "documentId") &&
-    body.documentId !== undefined
-  ) {
-    const documentId =
-      body.documentId;
-
-    input.documentId =
-      documentId === null
-        ? null
-        : typeof documentId === "string"
-          ? documentId.trim()
-          : undefined;
-  }
-
-  if (
-    hasOwn(body, "notes") &&
-    body.notes !== undefined
-  ) {
-    const notes =
-      body.notes;
-
-    input.notes =
-      notes === null
-        ? null
-        : typeof notes === "string"
-          ? notes
-          : undefined;
-  }
-
-  return {
-    success: true,
-    value: input,
-  };
+  return { success: true, value };
 }
 
 
@@ -329,181 +227,61 @@ export function validateUpdateEvidenceHttpInput(
   body: unknown
 ): EvidenceHttpValidationResult<UpdatePendingEvidenceInput> {
   if (!isRecord(body)) {
-    return {
-      success: false,
-      message: "Invalid request body.",
-    };
+    return { success: false, message: "Invalid request body." };
   }
 
-  const allowedKeys =
-    new Set([
-      "title",
-      "fileUrl",
-      "requirementId",
-      "documentId",
-      "notes",
-    ]);
+  const allowedKeys = new Set([
+    "title",
+    "requirementId",
+    "documentId",
+    "notes",
+  ]);
 
-  const suppliedKeys =
-    Object.keys(body);
+  const keys = Object.keys(body);
 
-  if (
-    suppliedKeys.some(
-      (key) => !allowedKeys.has(key)
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "Request body contains unsupported fields.",
-    };
+  if (keys.length === 0 || keys.some(key => !allowedKeys.has(key))) {
+    return { success: false, message: "Invalid or unsupported evidence fields." };
   }
 
-  if (
-    suppliedKeys.length === 0
-  ) {
-    return {
-      success: false,
-      message:
-        "At least one evidence field must be supplied.",
-    };
-  }
-
-  if (
-    hasOwn(body, "title") &&
-    !isNonEmptyString(
-      body.title
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "title must be a non-empty string.",
-    };
-  }
-
-  if (
-    hasOwn(body, "fileUrl") &&
-    !isNonEmptyString(
-      body.fileUrl
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "fileUrl must be a non-empty string.",
-    };
-  }
-
-  if (
-    hasOwn(body, "requirementId") &&
-    !isNullableString(
-      body.requirementId
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "requirementId must be a string or null.",
-    };
-  }
-
-  if (
-    typeof body.requirementId === "string" &&
-    body.requirementId.trim().length === 0
-  ) {
-    return {
-      success: false,
-      message:
-        "requirementId cannot be empty.",
-    };
-  }
-
-  if (
-    hasOwn(body, "documentId") &&
-    !isNullableString(
-      body.documentId
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "documentId must be a string or null.",
-    };
-  }
-
-  if (
-    typeof body.documentId === "string" &&
-    body.documentId.trim().length === 0
-  ) {
-    return {
-      success: false,
-      message:
-        "documentId cannot be empty.",
-    };
-  }
-
-  if (
-    hasOwn(body, "notes") &&
-    !isNullableString(
-      body.notes
-    )
-  ) {
-    return {
-      success: false,
-      message:
-        "notes must be a string or null.",
-    };
-  }
-
-  const input:
-    UpdatePendingEvidenceInput = {};
+  const value: UpdatePendingEvidenceInput = {};
 
   if (hasOwn(body, "title")) {
-    input.title =
-      (
-        body.title as string
-      ).trim();
+    if (!isNonEmptyString(body.title) || body.title.trim().length > 200) {
+      return { success: false, message: "Invalid evidence title." };
+    }
+
+    value.title = body.title.trim();
   }
 
-  if (hasOwn(body, "fileUrl")) {
-    input.fileUrl =
-      (
-        body.fileUrl as string
-      ).trim();
+  if (hasOwn(body, "requirementId")) {
+    if (!isEvidenceReference(body.requirementId)) {
+      return { success: false, message: "Invalid requirementId." };
+    }
+
+    value.requirementId = body.requirementId.trim();
   }
 
-  if (
-    hasOwn(body, "requirementId")
-  ) {
-    input.requirementId =
-      body.requirementId === null
-        ? null
-        : (
-            body.requirementId as string
-          ).trim();
-  }
+  if (hasOwn(body, "documentId")) {
+    if (!isEvidenceReference(body.documentId)) {
+      return { success: false, message: "Invalid documentId." };
+    }
 
-  if (
-    hasOwn(body, "documentId")
-  ) {
-    input.documentId =
-      body.documentId === null
-        ? null
-        : (
-            body.documentId as string
-          ).trim();
+    value.documentId = body.documentId.trim();
+    value.fileUrl = evidenceDownloadPath(value.documentId);
   }
 
   if (hasOwn(body, "notes")) {
-    input.notes =
-      body.notes as string | null;
+    if (
+      !isNullableString(body.notes) ||
+      (typeof body.notes === "string" && body.notes.length > 4000)
+    ) {
+      return { success: false, message: "Invalid evidence notes." };
+    }
+
+    value.notes = body.notes;
   }
 
-  return {
-    success: true,
-    value: input,
-  };
+  return { success: true, value };
 }
 
 
@@ -600,7 +378,7 @@ export function evidenceOrganizationAccessFailure(
     reason === "INVALID_IDENTITY" ||
     reason === "USER_NOT_FOUND";
 
-  return NextResponse.json(
+  return privateJson(
     {
       success: false,
 
@@ -637,9 +415,6 @@ export function serializeEvidenceMutationRecord(
     title:
       evidence.title,
 
-    fileUrl:
-      evidence.fileUrl,
-
     assessmentId:
       evidence.assessmentId,
 
@@ -656,9 +431,6 @@ export function serializeEvidenceMutationRecord(
       evidence.verifiedAt
         ? evidence.verifiedAt.toISOString()
         : null,
-
-    verifiedById:
-      evidence.verifiedById,
 
     notes:
       evidence.notes,
@@ -695,6 +467,10 @@ export function evidenceMutationFailureStatus(
     case "EVIDENCE_NOT_FOUND":
       return 404;
 
+    case "ASSESSMENT_NOT_CURRENT":
+    case "ASSESSMENT_NOT_MUTABLE":
+    case "EVIDENCE_ASSOCIATION_REQUIRED":
+    case "REQUIREMENT_INACTIVE":
     case "REQUIREMENT_FRAMEWORK_MISMATCH":
     case "EVIDENCE_NOT_PENDING":
     case "INVALID_EVIDENCE_STATUS":
@@ -722,7 +498,7 @@ export function evidenceMutationHttpResponse(
   successStatus = 200
 ) {
   if (!result.success) {
-    return NextResponse.json(
+    return privateJson(
       {
         success: false,
 
@@ -744,7 +520,7 @@ export function evidenceMutationHttpResponse(
     );
   }
 
-  return NextResponse.json(
+  return privateJson(
     {
       success: true,
 
@@ -773,7 +549,7 @@ export function evidenceMutationHttpResponse(
 export function invalidEvidenceRequest(
   message = "Invalid request body."
 ) {
-  return NextResponse.json(
+  return privateJson(
     {
       success: false,
       message,

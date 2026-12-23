@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 
 import FrameworkEstablishment from "@/components/compliance/FrameworkEstablishment";
+import EvidenceWorkspace, {
+  type EvidenceRequirement,
+} from "@/components/compliance/EvidenceWorkspace";
 import ExecutiveWorkflowPage from "@/components/workflows/ExecutiveWorkflowPage";
 
 type FrameworkPortfolioEntry = {
@@ -50,6 +53,11 @@ type AssessmentComplianceRead = {
   scoreSource: "LIVE_CALCULATION" | "PERSISTED_HISTORICAL";
   applicabilityCoverage: ApplicabilityCoverage | null;
   coverageSource: "LIVE_CALCULATION" | "HISTORICAL_UNAVAILABLE";
+  requirements: EvidenceRequirement[];
+  evidencePermissions: {
+    canSubmit: boolean;
+    canReview: boolean;
+  };
 };
 
 export default function ComplianceWorkspace() {
@@ -76,6 +84,9 @@ export default function ComplianceWorkspace() {
 
   const [assessmentError, setAssessmentError] =
     useState<string | null>(null);
+
+  const [assessmentRefreshKey, setAssessmentRefreshKey] = useState(0);
+  const [evidenceNotice, setEvidenceNotice] = useState<string | null>(null);
 
   const selectedPortfolioEntry =
     selectedFrameworkId
@@ -198,7 +209,10 @@ export default function ComplianceWorkspace() {
         if (
           result.assessment.frameworkId !==
             frameworkId ||
-          result.assessment.id !== assessmentId
+          result.assessment.id !== assessmentId ||
+          !Array.isArray(result.requirements) ||
+          typeof result.evidencePermissions?.canSubmit !== "boolean" ||
+          typeof result.evidencePermissions?.canReview !== "boolean"
         ) {
           throw new Error(
             "Authoritative assessment changed. Refresh compliance frameworks."
@@ -229,7 +243,7 @@ export default function ComplianceWorkspace() {
     return () => {
       cancelled = true;
     };
-  }, [selectedPortfolioEntry]);
+  }, [selectedPortfolioEntry, assessmentRefreshKey]);
 
 
   return (
@@ -271,9 +285,10 @@ export default function ComplianceWorkspace() {
                 <button
                   key={entry.authorityId}
                   type="button"
-                  onClick={() =>
-                    setSelectedFrameworkId(entry.framework.id)
-                  }
+                  onClick={() => {
+                    setEvidenceNotice(null);
+                    setSelectedFrameworkId(entry.framework.id);
+                  }}
                   className={`rounded-2xl border p-5 text-left transition ${
                     selected
                       ? "border-slate-900 bg-slate-900 text-white"
@@ -336,7 +351,9 @@ export default function ComplianceWorkspace() {
           <p className="text-red-600">
             {assessmentError}
           </p>
-        ) : assessmentRead ? (
+        ) : assessmentRead &&
+          assessmentRead.assessment.id === selectedPortfolioEntry.assessmentId &&
+          assessmentRead.assessment.frameworkId === selectedPortfolioEntry.framework.id ? (
           <div className="space-y-6">
             <div>
               <p className="font-semibold text-slate-900">
@@ -401,6 +418,29 @@ export default function ComplianceWorkspace() {
           </p>
         )}
       </section>
+
+      {evidenceNotice && (
+        <p role="status" className="rounded-xl border border-slate-200 bg-white p-4 text-slate-700">
+          {evidenceNotice}
+        </p>
+      )}
+
+      {selectedPortfolioEntry &&
+        assessmentRead &&
+        assessmentRead.assessment.id === selectedPortfolioEntry.assessmentId &&
+        assessmentRead.assessment.frameworkId === selectedPortfolioEntry.framework.id && (
+          <EvidenceWorkspace
+            key={assessmentRead.assessment.id}
+            assessmentId={assessmentRead.assessment.id}
+            historical={assessmentRead.mode === "HISTORICAL"}
+            requirements={assessmentRead.requirements}
+            permissions={assessmentRead.evidencePermissions}
+            onChanged={message => {
+              setEvidenceNotice(message);
+              setAssessmentRefreshKey(value => value + 1);
+            }}
+          />
+        )}
 
       <ExecutiveWorkflowPage workflowId="compliance" />
     </div>

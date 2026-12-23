@@ -1,7 +1,6 @@
-import {
-  NextRequest,
-  NextResponse,
-} from "next/server";
+import { NextRequest } from "next/server";
+import { privateJson } from "@/lib/http/privateResponse";
+import { prisma } from "@/lib/prisma";
 
 import {
   resolveOrganizationAccess,
@@ -9,162 +8,147 @@ import {
 } from "@/lib/auth/organizationAccess";
 
 import {
+  canReadComplianceEvidence,
+  canSubmitComplianceEvidence,
+  canVerifyComplianceEvidence,
+} from "@/lib/compliance/evidenceMutationService";
+
+import {
   getCurrentAssessmentComplianceRead,
   type AssessmentComplianceReadFailureReason,
 } from "@/lib/compliance/assessmentComplianceReadService";
 
-/*
- * ============================================================
- * COMPLIANCEOS — AUTHORITATIVE COMPLIANCE ASSESSMENT API
- * ============================================================
- *
- * GET
- * /api/compliance/assessment?frameworkId=<frameworkId>
- *
- * SECURITY
- *
- * Organization authority comes exclusively from the
- * PostgreSQL-backed authenticated OrganizationMember context.
- *
- * The browser may identify the Framework it wants to inspect,
- * but it never supplies organization authority.
- *
- * READ AUTHORITY
- *
- * Current Assessment selection is delegated to the compliance
- * read model, which resolves explicit CurrentAssessmentAuthority.
- *
- * This HTTP route never selects:
- *
- * - the latest Assessment;
- * - the newest Assessment;
- * - the highest-scoring Assessment;
- * - an Assessment based on lifecycle status.
- *
- * PRODUCT SEMANTICS
- *
- * Compliance Score and Applicability Coverage remain distinct.
- *
- * Mutable authoritative Assessments may expose live score and
- * live Applicability Coverage.
- *
- * COMPLETED authoritative Assessments expose persisted historical
- * score and explicitly report historical coverage unavailable.
- *
- * This route performs no compliance persistence and no authority
- * mutation.
- * ============================================================
- */
-
-function organizationAccessFailure(
-  reason: OrganizationAccessFailureReason
-) {
+function accessFailure(reason: OrganizationAccessFailureReason) {
   const unauthenticated =
     reason === "MISSING_TOKEN" ||
     reason === "INVALID_TOKEN" ||
     reason === "INVALID_IDENTITY" ||
     reason === "USER_NOT_FOUND";
 
-  return NextResponse.json(
+  return privateJson(
     {
       success: false,
       reason,
-      message: unauthenticated
-        ? "Unauthorized"
-        : "Organisation access denied.",
+      message: unauthenticated ? "Unauthorized" : "Organisation access denied.",
     },
-    {
-      status: unauthenticated
-        ? 401
-        : 403,
-    }
+    { status: unauthenticated ? 401 : 403 }
   );
 }
 
-function invalidRequest(
-  message: string
-) {
-  return NextResponse.json(
-    {
-      success: false,
-      reason: "INVALID_REQUEST",
-      message,
-    },
-    {
-      status: 400,
-    }
-  );
-}
-
-function complianceReadFailureStatus(
-  reason: AssessmentComplianceReadFailureReason
-): number {
+function failureStatus(reason: AssessmentComplianceReadFailureReason): number {
   switch (reason) {
     case "CURRENT_AUTHORITY_NOT_FOUND":
     case "ASSESSMENT_NOT_FOUND":
       return 404;
-
     case "ASSESSMENT_ACCESS_DENIED":
       return 403;
-
-    case "CURRENT_AUTHORITY_INTEGRITY_VIOLATION":
-      return 409;
-
     default:
       return 409;
   }
 }
 
-export async function GET(
-  req: NextRequest
-) {
-  const access =
-    await resolveOrganizationAccess(
-      req
-    );
+export async function GET(req: NextRequest) {
+  try {
+    const access = await resolveOrganizationAccess(req);
 
-  if (!access.authorized) {
-    return organizationAccessFailure(
-      access.reason
-    );
-  }
+    if (!access.authorized) return accessFailure(access.reason);
 
-  const frameworkId =
-    req.nextUrl.searchParams.get(
-      "frameworkId"
-    );
+    const role = access.context.membership.role;
 
-  if (
-    typeof frameworkId !== "string" ||
-    frameworkId.trim().length === 0
-  ) {
-    return invalidRequest(
-      "frameworkId is required."
-    );
-  }
-
-  const result =
-    await getCurrentAssessmentComplianceRead(
-      access.context.organization.id,
-      frameworkId.trim()
-    );
-
-  if (!result.success) {
-    return NextResponse.json(
-      result,
-      {
-        status:
-          complianceReadFailureStatus(
-            result.reason
-          ),
-      }
-    );
-  }
-
-  return NextResponse.json(
-    result,
-    {
-      status: 200,
+    if (!canReadComplianceEvidence(role)) {
+      return privateJson(
+        { success: false, message: "Assessment access denied." },
+        { status: 403 }
+      );
     }
-  );
+
+    const frameworkId = req.nextUrl.searchParams.get("frameworkId")?.trim();
+
+    if (!frameworkId || frameworkId.length > 128) {
+      return privateJson(
+        { success: false, message: "A valid frameworkId is required." },
+        { status: 400 }
+      );
+    }
+
+    const organizationId = access.context.organization.id;
+
+    const result = await getCurrentAssessmentComplianceRead(
+      organizationId,
+      frameworkId
+    );
+
+    if (!result.success) {
+      return privateJson(
+        {
+          success: false,
+          reason: result.reason,
+          message: result.message,
+        },
+        { status: failureStatus(result.reason) }
+      );
+    }
+
+    if (
+      result.assessment.organizationId !== organizationId ||
+      result.assessment.frameworkId !== frameworkId
+    ) {
+      return privateJson(
+        { success: false, message: "Assessment authority could not be confirmed." },
+        { status: 409 }
+      );
+    }
+
+    const live = result.mode === "LIVE";
+
+    const activeRequirements = live
+      ? await prisma.complianceRequirement.findMany({
+          where: { frameworkId, active: true },
+          orderBy: [{ code: "asc" }, { id: "asc" }],
+          select: { id: true, code: true, title: true },
+        })
+      : [];
+
+    const coverage = result.applicabilityCoverage;
+
+    const applicable = new Set(coverage?.applicableRequirementIds ?? []);
+    const notApplicable = new Set(coverage?.notApplicableRequirementIds ?? []);
+    const undetermined = new Set(coverage?.undeterminedRequirementIds ?? []);
+
+    const requirements = activeRequirements.map(requirement => ({
+      ...requirement,
+      applicability: applicable.has(requirement.id)
+        ? "APPLICABLE"
+        : notApplicable.has(requirement.id)
+          ? "NOT_APPLICABLE"
+          : undetermined.has(requirement.id)
+            ? "UNDETERMINED"
+            : "UNKNOWN",
+    }));
+
+    return privateJson({
+      success: true,
+      mode: result.mode,
+      assessment: {
+        id: result.assessment.id,
+        frameworkId: result.assessment.frameworkId,
+        title: result.assessment.title,
+        status: result.assessment.status,
+      },
+      score: result.score,
+      scoreSource: result.scoreSource,
+      applicabilityCoverage: result.applicabilityCoverage,
+      coverageSource: result.coverageSource,
+      requirements,
+      evidencePermissions: {
+        canSubmit: live && canSubmitComplianceEvidence(role),
+        canReview: live && canVerifyComplianceEvidence(role),
+      },
+    });
+  } catch {
+    return privateJson(
+      { success: false, message: "Unable to load the authorised assessment." },
+      { status: 500 }
+    );
+  }
 }

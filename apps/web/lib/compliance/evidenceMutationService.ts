@@ -114,6 +114,10 @@ export type EvidenceMutationFailureReason =
   | "EVIDENCE_VERIFICATION_FORBIDDEN"
   | "ASSESSMENT_NOT_FOUND"
   | "ASSESSMENT_ACCESS_DENIED"
+  | "ASSESSMENT_NOT_CURRENT"
+  | "ASSESSMENT_NOT_MUTABLE"
+  | "EVIDENCE_ASSOCIATION_REQUIRED"
+  | "REQUIREMENT_INACTIVE"
   | "REQUIREMENT_NOT_FOUND"
   | "REQUIREMENT_FRAMEWORK_MISMATCH"
   | "DOCUMENT_NOT_FOUND"
@@ -299,18 +303,22 @@ async function requireAuthorizedAssessment(
   organizationId: string,
   assessmentId: string
 ) {
-  const assessment =
-    await database.assessment.findUnique({
-      where: {
-        id: assessmentId,
+  const assessment = await database.assessment.findUnique({
+    where: { id: assessmentId },
+    select: {
+      id: true,
+      organizationId: true,
+      frameworkId: true,
+      status: true,
+      currentAuthority: {
+        select: {
+          assessmentId: true,
+          organizationId: true,
+          frameworkId: true,
+        },
       },
-
-      select: {
-        id: true,
-        organizationId: true,
-        frameworkId: true,
-      },
-    });
+    },
+  });
 
   if (!assessment) {
     throw new EvidenceMutationInvariantError(
@@ -319,13 +327,31 @@ async function requireAuthorizedAssessment(
     );
   }
 
-  if (
-    assessment.organizationId !==
-    organizationId
-  ) {
+  if (assessment.organizationId !== organizationId) {
     throw new EvidenceMutationInvariantError(
       "ASSESSMENT_ACCESS_DENIED",
       "The compliance assessment belongs to another organisation."
+    );
+  }
+
+  if (assessment.status === "COMPLETED") {
+    throw new EvidenceMutationInvariantError(
+      "ASSESSMENT_NOT_MUTABLE",
+      "Completed assessments cannot be modified."
+    );
+  }
+
+  const authority = assessment.currentAuthority;
+
+  if (
+    !authority ||
+    authority.assessmentId !== assessment.id ||
+    authority.organizationId !== organizationId ||
+    authority.frameworkId !== assessment.frameworkId
+  ) {
+    throw new EvidenceMutationInvariantError(
+      "ASSESSMENT_NOT_CURRENT",
+      "Evidence mutations require the current authoritative assessment."
     );
   }
 
@@ -345,20 +371,20 @@ async function validateRequirement(
   frameworkId: string
 ) {
   if (!requirementId) {
-    return;
+    throw new EvidenceMutationInvariantError(
+      "EVIDENCE_ASSOCIATION_REQUIRED",
+      "A compliance requirement must be linked to evidence."
+    );
   }
 
-  const requirement =
-    await database.complianceRequirement.findUnique({
-      where: {
-        id: requirementId,
-      },
-
-      select: {
-        id: true,
-        frameworkId: true,
-      },
-    });
+  const requirement = await database.complianceRequirement.findUnique({
+    where: { id: requirementId },
+    select: {
+      id: true,
+      frameworkId: true,
+      active: true,
+    },
+  });
 
   if (!requirement) {
     throw new EvidenceMutationInvariantError(
@@ -367,13 +393,17 @@ async function validateRequirement(
     );
   }
 
-  if (
-    requirement.frameworkId !==
-    frameworkId
-  ) {
+  if (requirement.frameworkId !== frameworkId) {
     throw new EvidenceMutationInvariantError(
       "REQUIREMENT_FRAMEWORK_MISMATCH",
-      "The compliance requirement does not belong to the assessment framework."
+      "The requirement does not belong to the assessment framework."
+    );
+  }
+
+  if (!requirement.active) {
+    throw new EvidenceMutationInvariantError(
+      "REQUIREMENT_INACTIVE",
+      "The compliance requirement is inactive."
     );
   }
 }
@@ -391,20 +421,19 @@ async function validateDocument(
   organizationId: string
 ) {
   if (!documentId) {
-    return;
+    throw new EvidenceMutationInvariantError(
+      "EVIDENCE_ASSOCIATION_REQUIRED",
+      "A private vault document must be linked to evidence."
+    );
   }
 
-  const document =
-    await database.document.findUnique({
-      where: {
-        id: documentId,
-      },
-
-      select: {
-        id: true,
-        organizationId: true,
-      },
-    });
+  const document = await database.document.findUnique({
+    where: { id: documentId },
+    select: {
+      id: true,
+      organizationId: true,
+    },
+  });
 
   if (!document) {
     throw new EvidenceMutationInvariantError(
@@ -413,15 +442,23 @@ async function validateDocument(
     );
   }
 
-  if (
-    document.organizationId !==
-    organizationId
-  ) {
+  if (document.organizationId !== organizationId) {
     throw new EvidenceMutationInvariantError(
       "DOCUMENT_ACCESS_DENIED",
       "The compliance document belongs to another organisation."
     );
   }
+}
+
+function privateEvidenceDownloadPath(documentId: string | null): string {
+  if (!documentId) {
+    throw new EvidenceMutationInvariantError(
+      "EVIDENCE_ASSOCIATION_REQUIRED",
+      "A private vault document must be linked to evidence."
+    );
+  }
+
+  return `/api/documents/${encodeURIComponent(documentId)}/download`;
 }
 
 
@@ -525,9 +562,7 @@ export async function createComplianceEvidence(
                 ),
 
               fileUrl:
-                normalizeRequiredText(
-                  input.fileUrl
-                ),
+                privateEvidenceDownloadPath(documentId),
 
               assessmentId:
                 assessment.id,
@@ -658,6 +693,12 @@ export async function updatePendingComplianceEvidence(
             );
           }
 
+          await requireAuthorizedAssessment(
+            transaction,
+            organizationId,
+            existing.assessmentId
+          );
+
           if (
             existing.status !==
             EvidenceVerificationStatus.PENDING
@@ -711,11 +752,7 @@ export async function updatePendingComplianceEvidence(
                       ),
 
                 fileUrl:
-                  input.fileUrl === undefined
-                    ? existing.fileUrl
-                    : normalizeRequiredText(
-                        input.fileUrl
-                      ),
+                  privateEvidenceDownloadPath(documentId),
 
                 requirementId,
                 documentId,
@@ -887,6 +924,26 @@ export async function decideComplianceEvidence(
             );
           }
 
+          const assessment = await requireAuthorizedAssessment(
+            transaction,
+            organizationId,
+            existing.assessmentId
+          );
+
+          if (decision === EvidenceVerificationStatus.VERIFIED) {
+            await validateRequirement(
+              transaction,
+              existing.requirementId,
+              assessment.frameworkId
+            );
+
+            await validateDocument(
+              transaction,
+              existing.documentId,
+              organizationId
+            );
+          }
+
           const updated =
             await transaction.evidence.updateMany({
               where: {
@@ -900,6 +957,14 @@ export async function decideComplianceEvidence(
               },
 
               data: {
+                ...(decision === EvidenceVerificationStatus.VERIFIED
+                  ? {
+                      fileUrl: privateEvidenceDownloadPath(
+                        existing.documentId
+                      ),
+                    }
+                  : {}),
+
                 status:
                   decision,
 
