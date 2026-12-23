@@ -1,5 +1,8 @@
 "use client";
 
+
+import CompliancePortfolioLink from "next/link";
+
 import React from "react";
 
 import type { DashboardSummary } from
@@ -136,6 +139,15 @@ export default function AIMorningBriefing({
         >
           Open document vault
         </a>
+
+          <div className="mt-4">
+            <CompliancePortfolioLink
+              href="/workspace/compliance"
+              className="font-medium text-cyan-300 hover:underline"
+            >
+              Open compliance frameworks and assessments
+            </CompliancePortfolioLink>
+          </div>
       </section>
 
     </section>

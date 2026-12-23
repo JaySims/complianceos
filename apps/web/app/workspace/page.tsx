@@ -1,17 +1,5 @@
-import ExecutiveShell from "@/components/dashboard/ExecutiveShell";
-
-import { ExecutiveStateProvider } from "@/contexts/ExecutiveStateContext";
+import { redirect } from "next/navigation";
 
 export default function WorkspacePage() {
-
-  return (
-
-    <ExecutiveStateProvider>
-
-      <ExecutiveShell />
-
-    </ExecutiveStateProvider>
-
-  );
-
+  redirect("/dashboard");
 }
