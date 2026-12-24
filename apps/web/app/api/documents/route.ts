@@ -7,6 +7,7 @@ import {
   resolveOrganizationAccess,
 } from "@/lib/auth/organizationAccess";
 import { prisma } from "@/lib/prisma";
+import { canReviewOrganizationDocuments } from "@/lib/documents/documentReviewPolicy";
 
 export const runtime = "nodejs";
 
@@ -68,6 +69,9 @@ export async function GET(request: NextRequest) {
     return privateJson(
       {
         documents,
+        canReviewDocuments: canReviewOrganizationDocuments(
+          access.context.membership.role
+        ),
       },
       {
         status: 200,

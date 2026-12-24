@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type DocumentRecord = {
   id: string;
@@ -20,6 +20,7 @@ type DocumentRecord = {
 
 type DocumentsResponse = {
   documents?: DocumentRecord[];
+  canReviewDocuments?: boolean;
   error?: string;
 };
 
@@ -75,6 +76,18 @@ export default function DocumentGrid({
   const [documents, setDocuments] = useState<DocumentRecord[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
+  const [canReviewDocuments, setCanReviewDocuments] = useState(false);
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const reviewInFlight = useRef(false);
+
+  const [reviewFeedback, setReviewFeedback] = useState<{
+    message: string;
+    warning: boolean;
+    retry?: {
+      id: string;
+      decision: "VERIFIED" | "REJECTED";
+    };
+  } | null>(null);
 
   const loadDocuments = useCallback(async () => {
     setIsLoading(true);
@@ -96,6 +109,7 @@ export default function DocumentGrid({
       }
 
       setDocuments(data.documents);
+      setCanReviewDocuments(data.canReviewDocuments === true);
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -110,6 +124,61 @@ export default function DocumentGrid({
   useEffect(() => {
     void loadDocuments();
   }, [loadDocuments, refreshKey]);
+
+  async function reviewDocument(
+    id: string,
+    decision: "VERIFIED" | "REJECTED"
+  ) {
+    if (reviewInFlight.current || !canReviewDocuments) return;
+
+    reviewInFlight.current = true;
+    setReviewingId(id);
+    setReviewFeedback(null);
+
+    try {
+      const response = await fetch(
+        `/api/documents/${encodeURIComponent(id)}/decision`,
+        {
+          method: "POST",
+          credentials: "same-origin",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ decision }),
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok || data.success !== true) {
+        setReviewFeedback({
+          warning: true,
+          message: data.error || "Document review could not be confirmed.",
+          ...(data.decisionRecorded === true || response.status >= 500
+            ? { retry: { id, decision } }
+            : {}),
+        });
+      } else {
+        setReviewFeedback({
+          warning: false,
+          message:
+            `Document ${decision.toLowerCase()}. ` +
+            "Linked compliance assessments recalculated.",
+        });
+      }
+    } catch {
+      setReviewFeedback({
+        warning: true,
+        message:
+          "Review result could not be confirmed. Refreshing the vault. " +
+          "The same decision can safely be retried.",
+        retry: { id, decision },
+      });
+    } finally {
+      await loadDocuments();
+      reviewInFlight.current = false;
+      setReviewingId(null);
+    }
+  }
 
   return (
     <section className="rounded-2xl bg-white p-6 shadow-xl sm:p-8">
@@ -132,6 +201,32 @@ export default function DocumentGrid({
           {isLoading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
+
+      {reviewFeedback && (
+        <div
+          role="status"
+          className={`mb-5 rounded-xl border p-4 text-sm ${
+            reviewFeedback.warning
+              ? "border-amber-200 bg-amber-50 text-amber-900"
+              : "border-green-200 bg-green-50 text-green-900"
+          }`}
+        >
+          <p>{reviewFeedback.message}</p>
+          {reviewFeedback.retry && (
+            <button
+              type="button"
+              disabled={isLoading || reviewingId !== null || !canReviewDocuments}
+              onClick={() => {
+                const retry = reviewFeedback.retry;
+                if (retry) void reviewDocument(retry.id, retry.decision);
+              }}
+              className="mt-3 font-semibold underline disabled:opacity-50"
+            >
+              Retry recorded decision or recalculation
+            </button>
+          )}
+        </div>
+      )}
 
       {isLoading && (
         <div
@@ -236,6 +331,48 @@ export default function DocumentGrid({
                 >
                   Download document
                 </a>
+
+                {canReviewDocuments && document.status === "PENDING" && (
+                  <div className="mt-4 space-y-3">
+                    <p className="text-sm text-gray-600">
+                      Inspect the downloaded document before deciding.
+                      Document verification alone does not establish
+                      requirement compliance.
+                    </p>
+
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        disabled={reviewingId !== null}
+                        onClick={() => {
+                          if (window.confirm(
+                            "Have you inspected this document and confirmed its validity?"
+                          )) {
+                            void reviewDocument(document.id, "VERIFIED");
+                          }
+                        }}
+                        className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                      >
+                        Verify document
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={reviewingId !== null}
+                        onClick={() => {
+                          if (window.confirm(
+                            "Reject this document for compliance use?"
+                          )) {
+                            void reviewDocument(document.id, "REJECTED");
+                          }
+                        }}
+                        className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50"
+                      >
+                        Reject document
+                      </button>
+                    </div>
+                  </div>
+                )}
               </div>
             </article>
           ))}

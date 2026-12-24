@@ -159,6 +159,7 @@ describe("GET /api/documents", () => {
     });
 
     expect(await response.json()).toEqual({
+      canReviewDocuments: true,
       documents: [
         {
           ...documents[0],
@@ -207,6 +208,7 @@ describe("GET /api/documents", () => {
       .toBe("no-cache");
 
     expect(await response.json()).toEqual({
+      canReviewDocuments: true,
       documents: [],
     });
   });
