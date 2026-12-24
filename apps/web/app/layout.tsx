@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 
 import "./globals.css";
+import "./complianceos-design.css";
 
 import { TrustProvider } from "@/contexts/TrustContext";
 import { MissionProvider } from "@/contexts/MissionContext";
 
 export const metadata: Metadata = {
   title: "ComplianceOS",
-  description: "AI-Powered Digital Trust Platform",
+  description: "Enterprise compliance and evidence workspace",
 };
 
 export default function RootLayout({

@@ -62,6 +62,7 @@ vi.mock("@/lib/auth/securityLogger", () => ({
 }));
 
 import RegisterPage from "@/app/register/page";
+import LoginPage from "@/app/login/page";
 import SignupPage from "@/app/signup/page";
 
 import {
@@ -141,6 +142,34 @@ function registrationRequest(
 }
 
 describe("Onboarding product integrity", () => {
+
+  it("renders labelled login fields and the registration link", () => {
+    const html = renderToStaticMarkup(createElement(LoginPage));
+
+    expect(html).toContain('for="login-email"');
+    expect(html).toContain('for="login-password"');
+    expect(html.toLowerCase()).toContain('autocomplete="current-password"');
+    expect(html).toContain('href="/register"');
+  });
+
+  it("preserves all supported registration fields with visible labels", () => {
+    const html = renderToStaticMarkup(createElement(RegisterPage));
+
+    for (const name of [
+      "fullName", "email", "password", "companyName",
+      "tradingName", "registrationNumber", "website",
+      "industry", "country", "employees",
+    ]) {
+      expect(html).toContain('name="' + name + '"');
+    }
+
+    expect(html).toContain('for="register-name"');
+    expect(html).toContain('for="register-password"');
+    expect(html).toContain('aria-describedby="signup-password-requirements"');
+    expect(html).toContain('for="register-employees"');
+    expect(html).toContain('href="/login"');
+  });
+
   it("uses the backend-supported canonical registration form", () => {
     const html = renderToStaticMarkup(
       createElement(RegisterPage)

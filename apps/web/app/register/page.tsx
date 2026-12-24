@@ -2,6 +2,7 @@
 
 import React, { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import AuthenticationLayout from "@/components/auth/AuthenticationLayout";
 
 import {
   validateNewPassword,
@@ -134,180 +135,195 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 py-12 px-6">
+    <AuthenticationLayout
+      title="Create your workspace"
+      description="Set up your account and organisation details."
+    >
+      <form
+        onSubmit={handleSubmit}
+        className="cos-auth-form"
+        aria-labelledby="auth-title"
+        aria-busy={loading}
+      >
+        {error && (
+          <p role="alert" className="cos-auth-error">
+            {error}
+          </p>
+        )}
 
-      <div className="max-w-3xl mx-auto bg-white rounded-2xl shadow-xl p-10">
-
-        <h1 className="text-4xl font-bold text-center">
-          Register Your Business
-        </h1>
-
-        <p className="text-center text-gray-500 mt-2 mb-10">
-          Create your account and organisation workspace
+        <p className="cos-auth-notice">
+          Compliance assessments and document verification
+          are completed separately after registration.
         </p>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-6"
-        >
+        <fieldset className="cos-auth-group">
+          <legend>Account details</legend>
 
-          {error && (
-            <p
-              role="alert"
-              className="rounded-lg bg-red-50 p-4 text-red-800"
-            >
-              {error}
-            </p>
-          )}
-
-          <p className="text-sm text-slate-600">
-            Registration creates your workspace. Compliance
-            assessments and document verification are completed
-            separately after registration.
-          </p>
-
-          <input
-            name="fullName"
-            aria-label="Full name"
-            placeholder="Full Name"
-            className="w-full border rounded-lg p-4"
-            value={form.fullName}
-            onChange={handleChange}
-            required
-          />
-
-          <input
-            name="email"
-            aria-label="Email address"
-            type="email"
-            placeholder="Email Address"
-            className="w-full border rounded-lg p-4"
-            value={form.email}
-            onChange={handleChange}
-            required
-          />
-
-          <input
-            name="password"
-            aria-label="Password"
-            type="password"
-            placeholder="Create a strong passphrase"
-            autoComplete="new-password"
-            aria-describedby="signup-password-requirements"
-            aria-invalid={Boolean(passwordError)}
-            className="w-full border rounded-lg p-4"
-            value={form.password}
-            onChange={handleChange}
-            required
-          />
-
-          <div id="signup-password-requirements">
-            <p className="text-sm text-slate-600">
-              {PASSWORD_REQUIREMENTS}
-            </p>
-
-            {passwordError && (
-              <p
-                role="status"
-                className="mt-2 text-sm font-medium text-amber-700"
-              >
-                {passwordError}
-              </p>
-            )}
+          <div className="cos-field">
+            <label htmlFor="register-name">Full name</label>
+            <input
+              id="register-name"
+              name="fullName"
+              autoComplete="name"
+              placeholder="Enter your full name"
+              value={form.fullName}
+              onChange={handleChange}
+              required
+            />
           </div>
 
-          <hr />
+          <div className="cos-field">
+            <label htmlFor="register-email">Email address</label>
+            <input
+              id="register-email"
+              name="email"
+              type="email"
+              autoComplete="email"
+              placeholder="name@example.com"
+              value={form.email}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-          <input
-            name="companyName"
-            aria-label="Company name"
-            placeholder="Company Name"
-            className="w-full border rounded-lg p-4"
-            value={form.companyName}
-            onChange={handleChange}
-            required
-          />
+          <div className="cos-field">
+            <label htmlFor="register-password">Passphrase</label>
+            <input
+              id="register-password"
+              name="password"
+              type="password"
+              placeholder="Create a strong passphrase"
+              autoComplete="new-password"
+              aria-describedby="signup-password-requirements"
+              aria-invalid={Boolean(passwordError)}
+              value={form.password}
+              onChange={handleChange}
+              required
+            />
 
-          <input
-            name="tradingName"
-            aria-label="Trading name (optional)"
-            placeholder="Trading Name"
-            className="w-full border rounded-lg p-4"
-            value={form.tradingName}
-            onChange={handleChange}
-          />
+            <div id="signup-password-requirements"
+              className="cos-field-help">
+              <p>{PASSWORD_REQUIREMENTS}</p>
 
-          <input
-            name="registrationNumber"
-            aria-label="Registration number (optional)"
-            placeholder="Registration Number"
-            className="w-full border rounded-lg p-4"
-            value={form.registrationNumber}
-            onChange={handleChange}
-          />
+              {passwordError && (
+                <p role="status" className="cos-password-error">
+                  {passwordError}
+                </p>
+              )}
+            </div>
+          </div>
+        </fieldset>
 
-          <input
-            name="website"
-            aria-label="Website (optional)"
-            placeholder="Website"
-            className="w-full border rounded-lg p-4"
-            value={form.website}
-            onChange={handleChange}
-          />
+        <fieldset className="cos-auth-group">
+          <legend>Organisation details</legend>
 
-          <input
-            name="industry"
-            aria-label="Industry (optional)"
-            placeholder="Industry"
-            className="w-full border rounded-lg p-4"
-            value={form.industry}
-            onChange={handleChange}
-          />
+          <div className="cos-field">
+            <label htmlFor="register-company">Company name</label>
+            <input
+              id="register-company"
+              name="companyName"
+              autoComplete="organization"
+              placeholder="Registered company name"
+              value={form.companyName}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-          <input
-            name="country"
-            aria-label="Country (optional)"
-            placeholder="Country"
-            className="w-full border rounded-lg p-4"
-            value={form.country}
-            onChange={handleChange}
-          />
+          <div className="cos-field-grid">
+            <div className="cos-field">
+              <label htmlFor="register-trading">
+                Trading name <span>(optional)</span>
+              </label>
+              <input
+                id="register-trading"
+                name="tradingName"
+                value={form.tradingName}
+                onChange={handleChange}
+              />
+            </div>
 
-          <input
-            name="employees"
-            aria-label="Number of employees (optional)"
-            type="number"
-            min="0"
-            max="2147483647"
-            step="1"
-            placeholder="Number of Employees"
-            className="w-full border rounded-lg p-4"
-            value={form.employees}
-            onChange={handleChange}
-          />
+            <div className="cos-field">
+              <label htmlFor="register-number">
+                Registration number <span>(optional)</span>
+              </label>
+              <input
+                id="register-number"
+                name="registrationNumber"
+                value={form.registrationNumber}
+                onChange={handleChange}
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg p-4 transition disabled:opacity-50"
-          >
-            {loading ? "Creating Workspace..." : "Create Workspace"}
-          </button>
+            <div className="cos-field">
+              <label htmlFor="register-website">
+                Website <span>(optional)</span>
+              </label>
+              <input
+                id="register-website"
+                name="website"
+                autoComplete="url"
+                value={form.website}
+                onChange={handleChange}
+              />
+            </div>
 
-        </form>
+            <div className="cos-field">
+              <label htmlFor="register-industry">
+                Industry <span>(optional)</span>
+              </label>
+              <input
+                id="register-industry"
+                name="industry"
+                value={form.industry}
+                onChange={handleChange}
+              />
+            </div>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Already have an account?{" "}
-          <a
-            href="/login"
-            className="font-semibold text-blue-700 hover:underline"
-          >
-            Sign in
-          </a>
-        </p>
+            <div className="cos-field">
+              <label htmlFor="register-country">
+                Country <span>(optional)</span>
+              </label>
+              <input
+                id="register-country"
+                name="country"
+                autoComplete="country-name"
+                value={form.country}
+                onChange={handleChange}
+              />
+            </div>
 
-      </div>
+            <div className="cos-field">
+              <label htmlFor="register-employees">
+                Employees <span>(optional)</span>
+              </label>
+              <input
+                id="register-employees"
+                name="employees"
+                type="number"
+                min="0"
+                max="2147483647"
+                step="1"
+                value={form.employees}
+                onChange={handleChange}
+              />
+            </div>
+          </div>
+        </fieldset>
 
-    </main>
+        <button
+          type="submit"
+          disabled={loading}
+          className="cos-primary cos-auth-submit"
+        >
+          {loading ? "Creating Workspace..." : "Create Workspace"}
+        </button>
+      </form>
+
+      <p className="cos-auth-switch">
+        Already have an account?{" "}
+        <a href="/login">Sign in</a>
+      </p>
+    </AuthenticationLayout>
   );
 }

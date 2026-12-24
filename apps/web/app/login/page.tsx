@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
+import AuthenticationLayout from "@/components/auth/AuthenticationLayout";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
@@ -10,11 +11,13 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
 
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
 
   async function handleLogin(e: React.FormEvent) {
     e.preventDefault();
 
     try {
+      setError("");
       setLoading(true);
 
       const response = await fetch("/api/auth/login", {
@@ -32,7 +35,11 @@ export default function LoginPage() {
       const result = await response.json();
 
       if (!response.ok) {
-        alert(result.message);
+        setError(
+          typeof result?.message === "string"
+            ? result.message
+            : "Unable to sign in."
+        );
         return;
       }
 
@@ -44,70 +51,70 @@ export default function LoginPage() {
 
     } catch (error) {
       console.error(error);
-      alert("Unable to login.");
+      setError("Unable to sign in. Please try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 flex items-center justify-center p-8">
+    <AuthenticationLayout
+      title="Welcome back"
+      description="Sign in to your organisation workspace."
+    >
+      <form
+        onSubmit={handleLogin}
+        className="cos-auth-form"
+        aria-labelledby="auth-title"
+        aria-busy={loading}
+      >
+        {error && (
+          <p role="alert" className="cos-auth-error">
+            {error}
+          </p>
+        )}
 
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-xl p-10">
-
-        <h1 className="text-4xl font-bold text-center">
-          ComplianceOS
-        </h1>
-
-        <p className="text-center text-gray-500 mt-2 mb-10">
-          Sign in to your workspace
-        </p>
-
-        <form
-          onSubmit={handleLogin}
-          className="space-y-6"
-        >
-
+        <div className="cos-field">
+          <label htmlFor="login-email">Email address</label>
           <input
+            id="login-email"
+            name="email"
             type="email"
-            placeholder="Email Address"
-            className="w-full border rounded-lg p-4"
+            autoComplete="email"
+            placeholder="name@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
           />
+        </div>
 
+        <div className="cos-field">
+          <label htmlFor="login-password">Password</label>
           <input
+            id="login-password"
+            name="password"
             type="password"
-            placeholder="Password"
-            className="w-full border rounded-lg p-4"
+            autoComplete="current-password"
+            placeholder="Enter your password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
           />
+        </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white rounded-lg p-4 transition disabled:opacity-50"
-          >
-            {loading ? "Signing In..." : "Sign In"}
-          </button>
+        <button
+          type="submit"
+          disabled={loading}
+          className="cos-primary cos-auth-submit"
+        >
+          {loading ? "Signing In..." : "Sign In"}
+        </button>
+      </form>
 
-        </form>
-
-        <p className="mt-6 text-center text-sm text-slate-600">
-          New to ComplianceOS?{" "}
-          <a
-            href="/register"
-            className="font-semibold text-blue-700 hover:underline"
-          >
-            Create an account
-          </a>
-        </p>
-
-      </div>
-
-    </main>
+      <p className="cos-auth-switch">
+        New to ComplianceOS?{" "}
+        <a href="/register">Create an account</a>
+      </p>
+    </AuthenticationLayout>
   );
 }
