@@ -61,6 +61,10 @@ export default function AIMorningBriefing({
         />
       </div>
 
+      <AssessmentPreview
+        preview={summary.assessmentPreview}
+      />
+
       <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
         <h2 className="text-2xl font-bold">
           Organisation task progress
@@ -128,9 +132,10 @@ export default function AIMorningBriefing({
         </h2>
 
         <p className="mt-3 text-slate-300">
-          Verified compliance, trust, confidence and financial
-          opportunity estimates require substantiated organisational
-          evidence. These estimates are not yet available.
+          Organisation-wide compliance, Digital Trust, Executive
+          Confidence and financial opportunity estimates require
+          additional substantiated organisational evidence.
+          These broader estimates are not yet available.
         </p>
 
         <a
@@ -150,6 +155,115 @@ export default function AIMorningBriefing({
           </div>
       </section>
 
+    </section>
+  );
+}
+
+function AssessmentPreview({
+  preview,
+}: {
+  preview: DashboardSummary["assessmentPreview"];
+}) {
+  return (
+    <section className="rounded-3xl border border-white/10 bg-white/[0.04] p-6">
+      <h2 className="text-2xl font-bold">
+        Authoritative framework assessments
+      </h2>
+
+      {preview.state === "restricted" && (
+        <p className="mt-3 text-slate-300">
+          Assessment results are unavailable to your current role.
+        </p>
+      )}
+
+      {preview.state === "unavailable" && (
+        <p className="mt-3 text-slate-300">
+          Authoritative assessment results could not be retrieved.
+        </p>
+      )}
+
+      {preview.state === "empty" && (
+        <p className="mt-3 text-slate-300">
+          No authoritative framework assessments are established.
+        </p>
+      )}
+
+      {preview.state === "ready" && (
+        <>
+          <p className="mt-2 text-sm text-slate-300">
+            Showing {preview.entries.length} of {preview.total}
+            {" "}established framework assessments.
+          </p>
+
+          <div className="mt-5 grid gap-4 lg:grid-cols-2">
+            {preview.entries.map(entry => (
+              <article
+                key={entry.frameworkId}
+                className="rounded-2xl border border-white/10 bg-slate-900 p-5"
+              >
+                <h3 className="font-bold">
+                  {entry.frameworkName}
+                </h3>
+
+                {entry.frameworkVersion && (
+                  <p className="mt-1 text-sm text-slate-300">
+                    Version {entry.frameworkVersion}
+                  </p>
+                )}
+
+                {entry.state === "unavailable" ? (
+                  <p className="mt-4 text-slate-300">
+                    Assessment result unavailable.
+                  </p>
+                ) : (
+                  <>
+                    <p className="mt-3 text-sm text-slate-300">
+                      {entry.assessmentTitle}
+                    </p>
+
+                    <p className="mt-1 text-sm text-cyan-300">
+                      {entry.mode === "LIVE"
+                        ? "Live assessment"
+                        : "Historical assessment snapshot"}
+                    </p>
+
+                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                      <Metric
+                        label="Assessment compliance score"
+                        value={
+                          entry.score === null
+                            ? "Unavailable"
+                            : `${entry.score}%`
+                        }
+                      />
+                      <Metric
+                        label="Applicability coverage"
+                        value={
+                          entry.coveragePercentage === null
+                            ? "Unavailable"
+                            : `${entry.coveragePercentage}%`
+                        }
+                      />
+                    </div>
+                  </>
+                )}
+              </article>
+            ))}
+          </div>
+        </>
+      )}
+
+      <p className="mt-5 text-sm text-slate-300">
+        These results apply only to their respective assessments.
+        They do not establish organisation-wide regulatory compliance.
+      </p>
+
+      <CompliancePortfolioLink
+        href="/workspace/compliance"
+        className="mt-4 inline-block font-semibold text-cyan-300 hover:underline"
+      >
+        Open compliance assessments
+      </CompliancePortfolioLink>
     </section>
   );
 }

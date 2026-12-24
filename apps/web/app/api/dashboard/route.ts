@@ -13,6 +13,10 @@ import {
   buildDashboardSummary,
 } from "@/lib/dashboard/dashboardSummary";
 
+import {
+  getDashboardAssessmentPreview,
+} from "@/lib/dashboard/dashboardAssessmentPreview";
+
 function organizationAccessFailure(
   reason: OrganizationAccessFailureReason
 ) {
@@ -91,12 +95,19 @@ export async function GET(request: NextRequest) {
       },
     });
 
+    const assessmentPreview =
+      await getDashboardAssessmentPreview(
+        authorized.id,
+        access.context.membership.role
+      );
+
     const summary = buildDashboardSummary({
       viewerName: user.fullName,
       organizationName: organization.name,
       documentsCount: organization._count.documents,
       assessmentsCount: organization._count.assessments,
       records,
+      assessmentPreview,
     });
 
     return privateJson({

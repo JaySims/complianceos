@@ -6,6 +6,9 @@ import {
   deriveWorkflowChecklist,
 } from "@/lib/workflows/workflowChecklist";
 
+import type { DashboardAssessmentPreview } from
+  "@/lib/dashboard/dashboardAssessmentPreview";
+
 type WorkflowRecord = {
   workflowId: string;
   completedStepIds: string[];
@@ -19,9 +22,16 @@ type SummaryInput = {
   documentsCount: number;
   assessmentsCount: number;
   records: WorkflowRecord[];
+  assessmentPreview?: DashboardAssessmentPreview;
 };
 
 export function buildDashboardSummary(input: SummaryInput) {
+  const assessmentPreview: DashboardAssessmentPreview =
+    input.assessmentPreview ?? {
+      state: "unavailable",
+      total: null,
+      entries: [],
+    };
   const workflows = Object.values(
     executiveWorkflowDefinitions
   ).map((workflow) => {
@@ -86,6 +96,7 @@ export function buildDashboardSummary(input: SummaryInput) {
     organizationName: input.organizationName,
     documentsCount: input.documentsCount,
     assessmentsCount: input.assessmentsCount,
+    assessmentPreview,
     workflows,
     totalTasks,
     completedTasks,
