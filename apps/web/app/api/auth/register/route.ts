@@ -74,35 +74,21 @@ function normalizeOptionalString(
 
 function normalizeEmployeeCount(
   value: unknown
-): number {
-  if (
-    typeof value === "number" &&
-    Number.isFinite(value)
-  ) {
-    return Math.max(
-      0,
-      Math.floor(value)
-    );
-  }
+): number | null {
+  const parsed =
+    typeof value === "number"
+      ? value
+      : typeof value === "string" &&
+          /^\d+$/.test(value.trim())
+        ? Number(value.trim())
+        : null;
 
-  if (
-    typeof value === "string" &&
-    value.trim().length > 0
-  ) {
-    const parsed =
-      Number(value);
-
-    if (
-      Number.isFinite(parsed)
-    ) {
-      return Math.max(
-        0,
-        Math.floor(parsed)
-      );
-    }
-  }
-
-  return 0;
+  return parsed !== null &&
+    Number.isSafeInteger(parsed) &&
+    parsed >= 0 &&
+    parsed <= 2147483647
+      ? parsed
+      : null;
 }
 
 /*
@@ -110,8 +96,8 @@ function normalizeEmployeeCount(
  * POST /api/auth/register
  * ============================================================
  *
- * This endpoint represents the final
- * ComplianceOS onboarding launch.
+ * This endpoint creates an account and organisation
+ * workspace. It does not verify regulatory compliance.
  *
  * A successful transaction creates:
  *
@@ -119,9 +105,8 @@ function normalizeEmployeeCount(
  * 2. User
  * 3. OWNER membership
  *
- * Because this endpoint is reached from
- * the final Launch ComplianceOS action,
- * the organisation is persisted with:
+ * Successful account and organisation setup is
+ * recorded with:
  *
  * onboardingCompleted = true
  *
@@ -197,7 +182,7 @@ export async function POST(
     const country =
       normalizeOptionalString(
         body.country
-      ) ?? "South Africa";
+      );
 
     const employeeCount =
       normalizeEmployeeCount(
@@ -351,26 +336,12 @@ export async function POST(
                 employeeCount,
 
                 /*
-                 * Initial trust state.
+                 * Database score defaults remain storage
+                 * values only. Registration does not
+                 * establish a calculated compliance result.
                  *
-                 * These values remain compatible
-                 * with the current Trust Engine
-                 * implementation.
-                 */
-
-                trustScore:
-                  45,
-
-                complianceScore:
-                  35,
-
-                /*
-                 * This API is executed by the
-                 * final onboarding launch.
-                 *
-                 * Therefore a successful database
-                 * transaction means onboarding has
-                 * completed.
+                 * This flag records account and organisation
+                 * setup completion, not regulatory verification.
                  */
 
                 onboardingCompleted:
@@ -479,8 +450,17 @@ export async function POST(
               result.user.role,
           },
 
-          organization:
-            result.organization,
+          organization: {
+            id: result.organization.id,
+            name: result.organization.name,
+            tradingName: result.organization.tradingName,
+            registrationNumber: result.organization.registrationNumber,
+            website: result.organization.website,
+            industry: result.organization.industry,
+            country: result.organization.country,
+            employeeCount: result.organization.employeeCount,
+            onboardingCompleted: result.organization.onboardingCompleted,
+          },
 
           membership: {
             id:

@@ -96,6 +96,16 @@ export default function LoginPage() {
 
         </form>
 
+        <p className="mt-6 text-center text-sm text-slate-600">
+          New to ComplianceOS?{" "}
+          <a
+            href="/register"
+            className="font-semibold text-blue-700 hover:underline"
+          >
+            Create an account
+          </a>
+        </p>
+
       </div>
 
     </main>
