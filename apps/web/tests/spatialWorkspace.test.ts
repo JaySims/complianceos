@@ -119,6 +119,13 @@ describe("Spatial workspace navigation", () => {
       expect(markup).toContain(`href="${href}"`);
     }
 
+    expect(markup).toContain('data-collapsed="true"');
+    expect(markup).toContain('aria-label="Expand sidebar"');
+    expect(markup).toContain('spatial-nav-caption');
+    expect(markup).toContain(">Overview<");
+    expect(markup).toContain(">Vault<");
+    expect(markup).toContain('aria-label="Compliance &amp; evidence"');
+
     expect(markup).toContain("QA Organisation");
     expect(markup).toContain("QA Member");
     expect(markup).toContain("Auditor");

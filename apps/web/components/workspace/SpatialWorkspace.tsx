@@ -22,21 +22,21 @@ import type { WorkspaceIdentity } from "@/lib/workspace/workspaceIdentity";
 // Only established routes are included. Each destination retains its own
 // server-side authorization and existing read/write permission checks.
 const navigation = [
-  { href: "/dashboard", label: "Executive overview", icon: LayoutDashboard },
-  { href: "/dashboard/documents", label: "Document vault", icon: FileText },
-  { href: "/workspace/compliance", label: "Compliance & evidence", icon: ShieldCheck },
-  { href: "/workspace/governance", label: "Governance", icon: Building2 },
-  { href: "/workspace/funding", label: "Funding readiness", icon: Wallet },
-  { href: "/workspace/procurement", label: "Procurement readiness", icon: Briefcase },
+  { href: "/dashboard", label: "Executive overview", compactLabel: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/documents", label: "Document vault", compactLabel: "Vault", icon: FileText },
+  { href: "/workspace/compliance", label: "Compliance & evidence", compactLabel: "Compliance", icon: ShieldCheck },
+  { href: "/workspace/governance", label: "Governance", compactLabel: "Governance", icon: Building2 },
+  { href: "/workspace/funding", label: "Funding readiness", compactLabel: "Funding", icon: Wallet },
+  { href: "/workspace/procurement", label: "Procurement readiness", compactLabel: "Procurement", icon: Briefcase },
 ] as const;
 
 const collapseKey = "complianceos.workspace.rail-collapsed";
 const collapseEvent = "complianceos:workspace-rail";
-let railPreference = false;
+let railPreference = true;
 
 function readRailPreference() {
   try {
-    const stored = window.sessionStorage.getItem(collapseKey);
+    const stored = window.localStorage.getItem(collapseKey);
     if (stored !== null) return stored === "true";
   } catch {
     // Storage restrictions should not prevent local navigation.
@@ -46,13 +46,20 @@ function readRailPreference() {
 
 function subscribeRailPreference(listener: () => void) {
   window.addEventListener(collapseEvent, listener);
-  return () => window.removeEventListener(collapseEvent, listener);
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === collapseKey || event.key === null) listener();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    window.removeEventListener(collapseEvent, listener);
+    window.removeEventListener("storage", onStorage);
+  };
 }
 
 function setRailPreference(collapsed: boolean) {
   railPreference = collapsed;
   try {
-    window.sessionStorage.setItem(collapseKey, String(collapsed));
+    window.localStorage.setItem(collapseKey, String(collapsed));
   } catch {
     // Keep the preference in memory for the current browser document.
   }
@@ -88,7 +95,7 @@ export default function SpatialWorkspace({
   const collapsed = useSyncExternalStore(
     subscribeRailPreference,
     readRailPreference,
-    () => false
+    () => true
   );
   const [mobileMenuPath, setMobileMenuPath] = useState<string | null>(null);
   const mobileOpen = mobileMenuPath === pathname;
@@ -189,7 +196,7 @@ export default function SpatialWorkspace({
         </div>
         <nav id="spatial-navigation" aria-label="Workspace navigation">
           <div className="spatial-nav-heading">Workspace</div>
-          {navigation.map(({ href, label, icon: Icon }) => (
+          {navigation.map(({ href, label, compactLabel, icon: Icon }) => (
             <Link
               key={href}
               href={href}
@@ -202,6 +209,7 @@ export default function SpatialWorkspace({
             >
               <Icon aria-hidden="true" size={21} strokeWidth={1.7} />
               <span className="spatial-nav-label">{label}</span>
+              <span className="spatial-nav-caption" aria-hidden="true">{compactLabel}</span>
             </Link>
           ))}
         </nav>
@@ -217,6 +225,7 @@ export default function SpatialWorkspace({
         >
           <ArrowLeft size={19} aria-hidden="true" />
           <span className="spatial-nav-label">Collapse sidebar</span>
+          <span className="spatial-nav-caption" aria-hidden="true">Expand</span>
         </button>
       </aside>
 
