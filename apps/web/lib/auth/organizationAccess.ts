@@ -3,10 +3,6 @@ import {
   UserRole,
 } from "@prisma/client";
 
-import type {
-  NextRequest,
-} from "next/server";
-
 import { prisma } from "@/lib/prisma";
 import { verifyToken } from "@/lib/jwt";
 
@@ -43,6 +39,13 @@ import { verifyToken } from "@/lib/jwt";
  * PostgreSQL OrganizationMember records are authoritative.
  * ============================================================
  */
+
+// API requests and server layouts both expose this read-only cookie contract.
+type OrganizationCookieRequest = {
+  cookies: {
+    get(name: string): { value: string } | undefined;
+  };
+};
 
 type TokenPayload = {
   id?: unknown;
@@ -96,7 +99,7 @@ export type OrganizationAccessResult =
  */
 
 function getToken(
-  request: NextRequest
+  request: OrganizationCookieRequest
 ): string | null {
   return (
     request.cookies.get(
@@ -259,7 +262,7 @@ async function resolveActiveMembership(
  */
 
 export async function resolveOrganizationAccess(
-  request: NextRequest
+  request: OrganizationCookieRequest
 ): Promise<OrganizationAccessResult> {
   const token =
     getToken(
