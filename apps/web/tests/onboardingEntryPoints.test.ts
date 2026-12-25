@@ -143,6 +143,21 @@ function registrationRequest(
 
 describe("Onboarding product integrity", () => {
 
+  it.each([
+    ["sign-in", LoginPage, "Welcome back"],
+    ["registration", RegisterPage, "Create your workspace"],
+  ] as const)("renders the shared Signature Fusion %s layout", (_name, Page, title) => {
+    const html = renderToStaticMarkup(createElement(Page));
+
+    expect(html).toContain('class="cos cos-auth cos-signature-auth"');
+    expect(html).toContain('class="signature-mark"');
+    expect(html).toContain('href="/"');
+    expect(html).toContain("Back to homepage");
+    expect(html).toContain('<h1 id="auth-title">' + title + '</h1>');
+    expect(html).toContain('aria-labelledby="auth-title"');
+    expect(html).toContain("establish verified regulatory compliance");
+  });
+
   it("renders labelled login fields and the registration link", () => {
     const html = renderToStaticMarkup(createElement(LoginPage));
 

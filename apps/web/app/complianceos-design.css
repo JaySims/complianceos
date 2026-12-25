@@ -1106,3 +1106,348 @@
     transition: none !important;
   }
 }
+
+/* Signature Fusion — shared authentication experience.
+ * Form behaviour and the earlier workspace styling remain unchanged.
+ */
+
+.cos-signature-auth {
+  --signature-ink: #16232e;
+  --signature-dark: #101f2c;
+  --signature-muted: #456174;
+  --signature-jade: #86dcb3;
+  --cos-ink: var(--signature-ink);
+  --cos-muted: var(--signature-muted);
+  --cos-border: #d4dfdd;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  color: var(--signature-ink);
+  background: #f4f1ec;
+}
+
+.cos-signature-auth a {
+  text-decoration: none;
+}
+
+.cos-signature-auth a:focus-visible {
+  outline-color: #08776f;
+}
+
+.cos-signature-auth .signature-header {
+  position: relative;
+  min-height: 74px;
+}
+
+.cos-signature-auth .signature-header a:focus-visible {
+  outline-color: #b1f4de;
+}
+
+.signature-auth-home-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 8px 15px;
+  border: 1px solid #49626f;
+  border-radius: 24px;
+  color: #f7fcff;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.25;
+  text-align: center;
+}
+
+.signature-auth-home-link:hover {
+  background: #243e4c;
+  color: #bbefdb;
+}
+
+.signature-auth-stage {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 44fr) minmax(0, 56fr);
+  grid-template-areas: "scene form";
+  align-items: stretch;
+  min-width: 0;
+}
+
+.signature-auth-scene {
+  grid-area: scene;
+  position: sticky;
+  top: 0;
+  align-self: start;
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 560px;
+  height: calc(100vh - 74px);
+  height: calc(100dvh - 74px);
+  background: #eeeae4;
+  border-right: 1px solid #d4dfdd;
+}
+
+.signature-auth-art {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  background: #eeeae4 url("/complianceos-prism-day.webp") center bottom / cover no-repeat;
+}
+
+.signature-auth-scene::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  inset: 0;
+  background: linear-gradient(180deg, #f8f5efb8, #f8f5ef55 35%, transparent 62%);
+  pointer-events: none;
+}
+
+.signature-auth-message {
+  width: min(100% - 56px, 550px);
+  margin-inline: auto;
+  padding-top: clamp(52px, 9vh, 100px);
+  text-align: center;
+}
+
+.signature-auth-message h2 {
+  color: var(--signature-ink);
+  font-size: clamp(36px, 3.75vw, 63px);
+  font-weight: 800;
+  letter-spacing: -.06em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.signature-auth-message p {
+  max-width: 390px;
+  margin: 19px auto 0;
+  color: #263a48;
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.6;
+  text-wrap: balance;
+}
+
+.cos-signature-auth .cos-auth-workspace {
+  grid-area: form;
+  padding: clamp(28px, 4.4vw, 76px);
+  background:
+    radial-gradient(ellipse at 100% 0%, #e3f2eb 0%, transparent 48%),
+    #f4f1ec;
+}
+
+.cos-signature-auth .cos-auth-panel {
+  max-width: 660px;
+  padding: clamp(26px, 3.5vw, 44px);
+  border: 1px solid #d4dfdd;
+  border-radius: 20px;
+  background: #fdfcf9;
+  color: var(--signature-ink);
+  box-shadow: 0 18px 52px #162a3410;
+}
+
+.cos-signature-auth .cos-auth-panel:not(:has(.cos-auth-group)) {
+  max-width: 510px;
+}
+
+.cos-signature-auth .cos-auth-heading {
+  margin-bottom: 28px;
+  padding-bottom: 23px;
+  border-bottom: 1px solid #dce5e1;
+}
+
+.cos-signature-auth .cos-auth-heading h1 {
+  margin-top: 0;
+  color: var(--signature-ink);
+  font-size: clamp(29px, 3vw, 40px);
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+
+.cos-signature-auth .cos-auth-heading p {
+  color: var(--signature-muted);
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+.cos-signature-auth .cos-auth-group + .cos-auth-group {
+  padding-top: 8px;
+}
+
+.cos-signature-auth .cos-auth-group legend {
+  color: #203b46;
+  font-size: 18px;
+  letter-spacing: -.02em;
+}
+
+.cos-signature-auth .cos-field label {
+  display: block;
+  font-weight: 650;
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.cos-signature-auth .cos-field input {
+  display: block;
+  width: 100%;
+  min-height: 49px;
+  padding: 12px 14px;
+  background-color: #fff !important;
+  color: #172b36 !important;
+  border: 1px solid #acbfbd !important;
+  border-radius: 10px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+
+.cos-signature-auth .cos-field input::placeholder {
+  color: #597081 !important;
+  opacity: 1;
+}
+
+.cos-signature-auth .cos-field input:focus {
+  border-color: #13766d !important;
+  outline: 2px solid #19867c;
+  outline-offset: 2px;
+}
+
+.cos-signature-auth .cos-field input[aria-invalid="true"] {
+  border-color: #a04c29 !important;
+}
+
+.cos-signature-auth .cos-field-help {
+  color: #456174;
+}
+
+.cos-signature-auth .cos-auth-notice {
+  padding: 14px;
+  border-color: #b6d7ca;
+  background: #e8f4ee;
+  color: #285751;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.cos-signature-auth .cos-auth-submit {
+  min-height: 52px;
+  border: 1px solid #82cfae;
+  border-radius: 12px;
+  background: var(--signature-jade);
+  color: #14252c;
+  font-size: 15px;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.cos-signature-auth .cos-auth-submit:hover:not(:disabled) {
+  background: #a8ead0;
+  border-color: #5ebd9b;
+}
+
+.cos-signature-auth .cos-auth-submit:focus-visible {
+  outline-color: #08776f;
+}
+
+.cos-signature-auth .cos-auth-switch {
+  color: var(--signature-muted);
+  line-height: 1.6;
+}
+
+.cos-signature-auth .cos-auth-switch a {
+  color: #09685e;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.signature-auth-footer {
+  padding: 18px clamp(20px, 3.4vw, 58px);
+}
+
+@media (max-width: 1000px) {
+  .cos-signature-auth .cos-auth-workspace {
+    padding: 32px 24px;
+  }
+
+  .cos-signature-auth .cos-auth-panel {
+    padding: 27px;
+  }
+
+  .cos-signature-auth .cos-field-grid {
+    gap: 14px;
+  }
+}
+
+@media (max-width: 800px) {
+  .signature-auth-stage {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "form";
+  }
+
+  /* The scene is decorative; mobile users reach the form immediately. */
+  .signature-auth-scene {
+    display: none;
+  }
+
+  .cos-signature-auth .cos-auth-workspace {
+    padding: 28px max(16px, 4vw) 36px;
+  }
+
+  .cos-signature-auth .cos-auth-panel {
+    padding: clamp(20px, 4vw, 32px);
+  }
+
+  .cos-signature-auth .signature-header {
+    min-height: 68px;
+    flex-wrap: nowrap;
+  }
+
+  .signature-auth-home-link {
+    padding: 8px 12px;
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cos-signature-auth .signature-brand {
+    font-size: 18px;
+    gap: 7px;
+  }
+
+  .cos-signature-auth .signature-mark {
+    width: 31px;
+    height: 31px;
+    flex-basis: 31px;
+  }
+
+  .cos-signature-auth .signature-header {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .cos-signature-auth .cos-auth-heading {
+    padding-bottom: 18px;
+    margin-bottom: 22px;
+  }
+
+  .cos-signature-auth .cos-auth-heading p {
+    font-size: 15px;
+  }
+
+  .cos-signature-auth .cos-auth-switch {
+    margin-top: 20px;
+  }
+}
+
+@media (max-width: 350px) {
+  .cos-signature-auth .signature-header {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cos-signature-auth .cos-auth-submit {
+    transition: none;
+  }
+}

@@ -1,4 +1,5 @@
 import React, { type ReactNode } from "react";
+import SignatureMark from "@/components/brand/SignatureMark";
 
 type Props = {
   title: string;
@@ -12,46 +13,52 @@ export default function AuthenticationLayout({
   children,
 }: Props) {
   return (
-    <main className="cos cos-auth">
-      <aside className="cos-auth-brand cos-dark">
-        <a href="/" className="cos-brand">
-          <span className="cos-mark" aria-hidden="true">
-            C
-          </span>
-          ComplianceOS
+    <div className="cos cos-auth cos-signature-auth">
+      <header className="signature-header">
+        <a href="/" className="signature-brand">
+          <SignatureMark />
+          <span>ComplianceOS</span>
         </a>
 
-        <div className="cos-auth-message">
-          <h2>
-            Bring clarity to
-            <span> compliance.</span>
-          </h2>
+        <nav aria-label="Public navigation">
+          <a href="/" className="signature-auth-home-link">
+            Back to homepage
+          </a>
+        </nav>
+      </header>
 
-          <p>
-            One workspace for organisational documents,
-            governance tasks and compliance assessments.
-          </p>
-        </div>
+      <main className="signature-auth-stage">
+        <section
+          className="cos-auth-workspace"
+          aria-labelledby="auth-title"
+        >
+          <div className="cos-auth-panel">
+            <header className="cos-auth-heading">
+              <h1 id="auth-title">{title}</h1>
+              <p>{description}</p>
+            </header>
 
-        <p className="cos-auth-disclaimer">
-          Registration and checklist completion do not
+            {children}
+          </div>
+        </section>
+
+        <aside className="signature-auth-scene">
+          <div className="signature-auth-art" aria-hidden="true" />
+          <div className="signature-auth-message">
+            <h2>See compliance differently.</h2>
+            <p>
+              Connect documents, evidence and assessments in one workspace.
+            </p>
+          </div>
+        </aside>
+      </main>
+
+      <footer className="signature-footer signature-auth-footer">
+        <p>
+          ComplianceOS — Registration and checklist completion do not
           establish verified regulatory compliance.
         </p>
-      </aside>
-
-      <section className="cos-auth-workspace">
-        <div className="cos-auth-panel">
-          <header className="cos-auth-heading">
-            <a href="/" className="cos-auth-back">
-              Back to homepage
-            </a>
-            <h1 id="auth-title">{title}</h1>
-            <p>{description}</p>
-          </header>
-
-          {children}
-        </div>
-      </section>
-    </main>
+      </footer>
+    </div>
   );
 }
