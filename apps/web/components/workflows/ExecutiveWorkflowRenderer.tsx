@@ -8,6 +8,9 @@ import {
   Clock3,
   Circle,
   ShieldCheck,
+  Building2,
+  Wallet,
+  Briefcase,
 } from "lucide-react";
 
 import type {
@@ -41,218 +44,98 @@ export default function ExecutiveWorkflowRenderer({
             100
         );
 
+  const WorkflowIcon = {
+    governance: Building2,
+    compliance: ShieldCheck,
+    funding: Wallet,
+    procurement: Briefcase,
+  }[workflow.id];
+  const Heading = workflow.id === "compliance" ? "h2" : "h1";
+
   return (
-    <div className="space-y-8">
-
-      {/* Workflow Header */}
-
-      <section className="rounded-[36px] bg-gradient-to-br from-slate-950 via-slate-900 to-black p-8 shadow-[0_30px_90px_rgba(0,0,0,0.35)] lg:p-10">
-
-        <div className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-
-          <div className="flex items-start gap-5">
-
-            <div className="rounded-3xl bg-cyan-500/15 p-4">
-              <ShieldCheck className="h-9 w-9 text-cyan-300" />
-            </div>
-
-            <div>
-
-              <p className="text-xs uppercase tracking-[0.35em] text-cyan-300">
-                Executive Workflow™
-              </p>
-
-              <h1 className="mt-3 text-4xl font-black text-white">
-                {workflow.title}
-              </h1>
-
-              <p className="mt-4 max-w-2xl leading-7 text-slate-300">
-                {workflow.subtitle}
-              </p>
-
-              <p className="mt-3 max-w-2xl text-sm text-slate-300">
-                Self-reported tasks are not verified compliance
-                and do not establish a Digital Trust increase.
-              </p>
-
-            </div>
-
+    <div className="op-workflow">
+      <section className="op-workflow-hero">
+        <div className="op-workflow-intro">
+          <span className="op-workflow-icon">
+            <WorkflowIcon aria-hidden="true" />
+          </span>
+          <div>
+            <Heading>{workflow.title}</Heading>
+            <p>{workflow.id === "governance"
+              ? "Review organisational governance tasks and supporting records."
+              : workflow.id === "compliance"
+                ? "Track internal compliance review tasks."
+                : workflow.subtitle}</p>
           </div>
-
-          <div className="grid min-w-[180px] grid-cols-1 gap-4">
-
-
-            <Metric
-              label="Estimated"
-              value={workflow.estimatedCompletion}
-            />
-
-          </div>
-
         </div>
-
-        {/* Progress */}
-
-        <div className="mt-10">
-
-          <div className="mb-3 flex items-center justify-between">
-
-            <span className="text-sm font-medium text-slate-400">
-              Task progress
-            </span>
-
-            <span className="font-bold text-white">
-              {progress}%
-            </span>
-
+        <div className="op-workflow-stats">
+          <div>
+            <span>Self-reported tasks</span>
+            <strong>{completedCount} of {workflow.steps.length}</strong>
           </div>
-
-          <div className="h-3 overflow-hidden rounded-full bg-slate-800">
-
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500"
-              style={{
-                width: `${progress}%`,
-              }}
-            />
-
+          <div>
+            <span>Estimated duration</span>
+            <strong>{workflow.estimatedCompletion}</strong>
           </div>
-
         </div>
-
+        <div className="op-workflow-progress">
+          <div className="op-progress-label">
+            <span>Task progress</span>
+            <strong>{progress}%</strong>
+          </div>
+          <progress aria-label="Self-reported task progress" max={100} value={progress} />
+        </div>
+        <p className="op-workflow-boundary">
+          Self-reported tasks are not verified compliance and do not establish a Digital Trust increase.
+        </p>
       </section>
 
-      {/* Workflow Steps */}
+      <section className="op-panel op-workflow-checklist">
+        <h2 className="op-panel-title">Task checklist</h2>
+        <div className="op-workflow-steps">
+          {workflow.steps.map((step, index) => {
+            const completed = completedStepIds.includes(step.id);
 
-      <section className="grid gap-6">
-
-        {workflow.steps.map((step, index) => {
-          const completed =
-            completedStepIds.includes(
-              step.id
-            );
-
-          return (
-            <div
-              key={step.id}
-              className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm"
-            >
-
-              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
-
-                <div className="flex items-start gap-4">
-
-                  <div
-                    className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl ${
-                      completed
-                        ? "bg-emerald-50"
-                        : "bg-slate-100"
-                    }`}
-                  >
-
-                    {completed ? (
-                      <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                    ) : (
-                      <Circle className="h-5 w-5 text-slate-500" />
-                    )}
-
-                  </div>
-
-                  <div>
-
-                    <div className="flex flex-wrap items-center gap-3">
-
-                      <span className="text-xs font-bold uppercase tracking-[0.2em] text-slate-400">
-                        Step {index + 1}
-                      </span>
-
-                      {completed && (
-                        <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700">
-                          Self-reported
-                        </span>
-                      )}
-
-                    </div>
-
-                    <h2 className="mt-2 text-xl font-bold text-slate-900">
-                      {step.title}
-                    </h2>
-
-                    <p className="mt-2 leading-7 text-slate-600">
-                      {step.description}
-                    </p>
-
-                    <div className="mt-4 flex items-center gap-2 text-sm text-slate-500">
-
-                      <Clock3 className="h-4 w-4" />
-
-                      Approximately {step.estimatedMinutes} minutes
-
-                    </div>
-
-                  </div>
-
+            return (
+              <article key={step.id} className="op-step" data-completed={completed}>
+                <div className="op-step-marker" aria-hidden="true">
+                  {completed ? <CheckCircle2 /> : <Circle />}
                 </div>
-
+                <div className="op-step-body">
+                  <div className="op-step-meta">
+                    <span>Step {index + 1}</span>
+                    {completed && <span className="op-self-reported">Self-reported</span>}
+                  </div>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                  <p className="op-step-time">
+                    <Clock3 aria-hidden="true" size={15} />
+                    Approximately {step.estimatedMinutes} minutes
+                  </p>
+                </div>
                 <button
                   type="button"
                   disabled={completed || saving}
-                  onClick={() =>
-                    onContinue?.(step.id)
-                  }
-                  className={`inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-semibold transition ${
-                    completed
-                      ? "cursor-default bg-emerald-50 text-emerald-700"
-                      : "bg-slate-900 text-white hover:bg-slate-800"
-                  }`}
+                  onClick={() => onContinue?.(step.id)}
+                  className={completed ? "op-button op-step-done" : "op-button op-primary"}
                 >
-
                   {completed ? (
                     <>
-                      <CheckCircle2 className="h-4 w-4" />
+                      <CheckCircle2 aria-hidden="true" size={16} />
                       Self-reported
                     </>
                   ) : (
                     <>
                       Mark done
-                      <ArrowRight className="h-4 w-4" />
+                      <ArrowRight aria-hidden="true" size={16} />
                     </>
                   )}
-
                 </button>
-
-              </div>
-
-            </div>
-          );
-        })}
-
+              </article>
+            );
+          })}
+        </div>
       </section>
-
-    </div>
-  );
-}
-
-type MetricProps = {
-  label: string;
-  value: string;
-};
-
-function Metric({
-  label,
-  value,
-}: MetricProps) {
-  return (
-    <div className="rounded-3xl border border-white/10 bg-white/[0.05] p-5">
-
-      <p className="text-xs uppercase tracking-[0.25em] text-slate-400">
-        {label}
-      </p>
-
-      <p className="mt-2 text-2xl font-black text-white">
-        {value}
-      </p>
-
     </div>
   );
 }

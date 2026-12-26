@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { ShieldCheck } from "lucide-react";
 
 import FrameworkEstablishment from "@/components/compliance/FrameworkEstablishment";
 import EvidenceWorkspace, {
@@ -247,108 +248,102 @@ export default function ComplianceWorkspace() {
 
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg">
-        <div className="mb-6">
-          <p className="text-sm uppercase tracking-[0.25em] text-slate-500">
-            Compliance Frameworks
-          </p>
-
-          <h1 className="mt-3 text-2xl font-bold text-slate-900">
-            Authoritative compliance portfolio
-          </h1>
-
-          <p className="mt-2 text-slate-500">
-            Select a framework currently established for this organisation.
-          </p>
+    <main className="spatial-operation op-compliance">
+      <header className="op-heading">
+        <span className="op-heading-icon"><ShieldCheck aria-hidden="true" /></span>
+        <div>
+          <h1>Compliance &amp; evidence</h1>
+          <p>Review established frameworks, assessment results and supporting evidence.</p>
         </div>
+      </header>
+      <div className="op-compliance-grid">
+        <section className="op-panel">
+          <div className="op-panel-heading">
+            <h2 className="op-panel-title">
+              Authoritative compliance portfolio
+            </h2>
 
-        {portfolioLoading ? (
-          <p className="text-slate-500">
-            Loading compliance frameworks...
-          </p>
-        ) : portfolioError ? (
-          <p className="text-red-600">
-            {portfolioError}
-          </p>
-        ) : portfolio.length === 0 ? (
-          <p className="text-slate-500">
-            No authoritative compliance frameworks are currently established.
-          </p>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {portfolio.map((entry) => {
-              const selected =
-                selectedFrameworkId === entry.framework.id;
-
-              return (
-                <button
-                  key={entry.authorityId}
-                  type="button"
-                  onClick={() => {
-                    setEvidenceNotice(null);
-                    setSelectedFrameworkId(entry.framework.id);
-                  }}
-                  className={`rounded-2xl border p-5 text-left transition ${
-                    selected
-                      ? "border-slate-900 bg-slate-900 text-white"
-                      : "border-slate-200 bg-white text-slate-900 hover:border-slate-400"
-                  }`}
-                >
-                  <span className="block font-semibold">
-                    {entry.framework.name}
-                  </span>
-
-                  {entry.framework.version && (
-                    <span
-                      className={`mt-1 block text-sm ${
-                        selected
-                          ? "text-slate-300"
-                          : "text-slate-500"
-                      }`}
-                    >
-                      Version {entry.framework.version}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+            <p className="op-description">
+              Select a framework currently established for this organisation.
+            </p>
           </div>
-        )}
-      </section>
 
-      <FrameworkEstablishment
-        establishedFrameworkIds={portfolio.map(
-          (entry) => entry.framework.id
-        )}
-        onEstablished={() => {
-          setPortfolioRefreshKey(
-            (current) => current + 1
-          );
-        }}
-      />
+          {portfolioLoading ? (
+            <p role="status" className="op-state-inline">
+              Loading compliance frameworks...
+            </p>
+          ) : portfolioError ? (
+            <p role="alert" className="op-notice op-notice-error">
+              {portfolioError}
+            </p>
+          ) : portfolio.length === 0 ? (
+            <p className="op-state-inline">
+              No authoritative compliance frameworks are currently established.
+            </p>
+          ) : (
+            <div className="op-framework-list">
+              {portfolio.map((entry) => {
+                const selected =
+                  selectedFrameworkId === entry.framework.id;
 
-      <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg">
-        <div className="mb-6">
-          <p className="text-sm uppercase tracking-[0.25em] text-slate-500">
-            Compliance Position
-          </p>
+                return (
+                  <button
+                    key={entry.authorityId}
+                    type="button"
+                    onClick={() => {
+                      setEvidenceNotice(null);
+                      setSelectedFrameworkId(entry.framework.id);
+                    }}
+                    aria-pressed={selected}
+                    className="op-selector"
+                  >
+                    <span className="block font-semibold">
+                      {entry.framework.name}
+                    </span>
 
-          <h2 className="mt-3 text-2xl font-bold text-slate-900">
+                    {entry.framework.version && (
+                      <span
+                        className="op-selector-detail"
+                      >
+                        Version {entry.framework.version}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </section>
+
+        <FrameworkEstablishment
+          establishedFrameworkIds={portfolio.map(
+            (entry) => entry.framework.id
+          )}
+          onEstablished={() => {
+            setPortfolioRefreshKey(
+              (current) => current + 1
+            );
+          }}
+        />
+      </div>
+
+      <section className="op-panel">
+        <div className="op-panel-heading">
+          <h2 className="op-panel-title">
             Authoritative assessment
           </h2>
         </div>
 
         {!selectedPortfolioEntry ? (
-          <p className="text-slate-500">
+          <p className="op-state-inline">
             Select an authoritative compliance framework to view its assessment.
           </p>
         ) : assessmentLoading ? (
-          <p className="text-slate-500">
+          <p role="status" className="op-state-inline">
             Loading authoritative assessment...
           </p>
         ) : assessmentError ? (
-          <p className="text-red-600">
+          <p role="alert" className="op-notice op-notice-error">
             {assessmentError}
           </p>
         ) : assessmentRead &&
@@ -367,31 +362,31 @@ export default function ComplianceWorkspace() {
               </p>
             </div>
 
-            <div className="grid gap-4 md:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 p-5">
-                <p className="text-sm font-medium text-slate-500">
+            <div className="op-assessment-metrics">
+              <div className="op-metric">
+                <p className="op-description">
                   Compliance Score
                 </p>
 
-                <p className="mt-2 text-3xl font-bold text-slate-900">
+                <p className="op-metric-value">
                   {assessmentRead.score === null
                     ? "Unavailable"
                     : `${assessmentRead.score}%`}
                 </p>
 
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="op-description">
                   {assessmentRead.scoreSource === "LIVE_CALCULATION"
                     ? "Calculated from the current authoritative assessment."
                     : "Persisted historical score."}
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 p-5">
-                <p className="text-sm font-medium text-slate-500">
+              <div className="op-metric">
+                <p className="op-description">
                   Applicability Coverage
                 </p>
 
-                <p className="mt-2 text-3xl font-bold text-slate-900">
+                <p className="op-metric-value">
                   {assessmentRead.coverageSource ===
                   "HISTORICAL_UNAVAILABLE"
                     ? "Unavailable"
@@ -403,7 +398,7 @@ export default function ComplianceWorkspace() {
                       : `${assessmentRead.applicabilityCoverage.coveragePercentage}%`}
                 </p>
 
-                <p className="mt-2 text-sm text-slate-500">
+                <p className="op-description">
                   {assessmentRead.coverageSource ===
                   "HISTORICAL_UNAVAILABLE"
                     ? "Applicability coverage is unavailable historically."
@@ -411,16 +406,19 @@ export default function ComplianceWorkspace() {
                 </p>
               </div>
             </div>
+            <p className="op-boundary">
+              Results apply to this assessment, not organisation-wide regulatory compliance.
+            </p>
           </div>
         ) : (
-          <p className="text-slate-500">
+          <p className="op-state-inline">
             No authoritative assessment data is available.
           </p>
         )}
       </section>
 
       {evidenceNotice && (
-        <p role="status" className="rounded-xl border border-slate-200 bg-white p-4 text-slate-700">
+        <p role="status" className="op-notice">
           {evidenceNotice}
         </p>
       )}
@@ -443,6 +441,6 @@ export default function ComplianceWorkspace() {
         )}
 
       <ExecutiveWorkflowPage workflowId="compliance" />
-    </div>
+    </main>
   );
 }

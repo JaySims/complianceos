@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useState } from "react";
+import React, { useState } from "react";
+import { FileText } from "lucide-react";
 
 import UploadCard from "@/components/documents/UploadCard";
 import DocumentGrid from "@/components/documents/DocumentGrid";
@@ -14,24 +15,18 @@ export default function DocumentsPage() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-100 p-6 sm:p-10">
-      <div className="mx-auto max-w-7xl">
-        <header className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 sm:text-4xl">
-            Document Center
-          </h1>
-
-          <p className="mt-2 text-gray-600">
-            Manage your organisation&apos;s compliance documents in one
-            secure place.
-          </p>
-        </header>
-
-        <div className="space-y-8">
-          <UploadCard onUploadComplete={handleUploadComplete} />
-
-          <DocumentGrid refreshKey={refreshKey} />
+    <main className="spatial-operation op-vault">
+      <header className="op-heading">
+        <span className="op-heading-icon"><FileText aria-hidden="true" /></span>
+        <div>
+          <h1>Document vault</h1>
+          <p>Manage supporting records in your organisation&apos;s private vault.</p>
         </div>
+      </header>
+
+      <div className="op-vault-grid">
+        <UploadCard onUploadComplete={handleUploadComplete} />
+        <DocumentGrid refreshKey={refreshKey} />
       </div>
     </main>
   );

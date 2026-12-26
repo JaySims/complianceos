@@ -1,6 +1,6 @@
 "use client";
 
-import {
+import React, {
   useEffect,
   useState,
 } from "react";
@@ -229,46 +229,42 @@ export default function FrameworkEstablishment({
 
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-8 shadow-lg">
-      <div className="mb-6">
-        <p className="text-sm uppercase tracking-[0.25em] text-slate-500">
-          Framework Establishment
-        </p>
-
-        <h2 className="mt-3 text-2xl font-bold text-slate-900">
+    <section className="op-panel">
+      <div className="op-panel-heading">
+        <h2 className="op-panel-title">
           Establish a compliance framework
         </h2>
 
-        <p className="mt-2 text-slate-500">
+        <p className="op-description">
           Add a governed compliance framework to this organisation&apos;s authoritative portfolio.
         </p>
       </div>
 
       {catalogueLoading ? (
-        <p className="text-slate-500">
+        <p role="status" className="op-state-inline">
           Loading available compliance frameworks...
         </p>
       ) : catalogueError ? (
-        <p className="text-red-600">
+        <p role="alert" className="op-notice op-notice-error">
           {catalogueError}
         </p>
       ) : catalogue.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 p-5">
-          <p className="font-semibold text-slate-900">
+        <div className="op-state op-empty">
+          <p className="op-state-title">
             No compliance frameworks are currently available for establishment.
           </p>
 
-          <p className="mt-2 text-sm text-slate-500">
+          <p className="op-description">
             ComplianceOS will show frameworks here once they have passed regulatory review and controlled provisioning.
           </p>
         </div>
       ) : availableFrameworks.length === 0 ? (
-        <p className="text-slate-500">
+        <p className="op-state-inline">
           All currently available compliance frameworks are already established for this organisation.
         </p>
       ) : (
         <div className="space-y-6">
-          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <div className="op-framework-list">
             {availableFrameworks.map(
               (entry) => {
                 const selected =
@@ -291,11 +287,8 @@ export default function FrameworkEstablishment({
                         null
                       );
                     }}
-                    className={`rounded-2xl border p-5 text-left transition ${
-                      selected
-                        ? "border-slate-900 bg-slate-900 text-white"
-                        : "border-slate-200 bg-white text-slate-900 hover:border-slate-400"
-                    } disabled:cursor-not-allowed disabled:opacity-60`}
+                    aria-pressed={selected}
+                    className="op-selector"
                   >
                     <span className="block font-semibold">
                       {entry.name}
@@ -303,11 +296,7 @@ export default function FrameworkEstablishment({
 
                     {entry.version && (
                       <span
-                        className={`mt-1 block text-sm ${
-                          selected
-                            ? "text-slate-300"
-                            : "text-slate-500"
-                        }`}
+                        className="op-selector-detail"
                       >
                         Version {entry.version}
                       </span>
@@ -315,11 +304,7 @@ export default function FrameworkEstablishment({
 
                     {entry.description && (
                       <span
-                        className={`mt-3 block text-sm ${
-                          selected
-                            ? "text-slate-300"
-                            : "text-slate-500"
-                        }`}
+                        className="op-selector-detail"
                       >
                         {entry.description}
                       </span>
@@ -339,7 +324,7 @@ export default function FrameworkEstablishment({
             onClick={() => {
               void establishFramework();
             }}
-            className="rounded-xl bg-slate-900 px-5 py-3 font-semibold text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+            className="op-button op-primary"
           >
             {establishing
               ? "Establishing framework..."
@@ -349,13 +334,13 @@ export default function FrameworkEstablishment({
       )}
 
       {establishmentError && (
-        <p className="mt-4 text-red-600">
+        <p role="alert" className="op-notice op-notice-error mt-4">
           {establishmentError}
         </p>
       )}
 
       {establishmentMessage && (
-        <p className="mt-4 text-sm font-medium text-slate-700">
+        <p role="status" className="op-notice op-notice-success mt-4">
           {establishmentMessage}
         </p>
       )}

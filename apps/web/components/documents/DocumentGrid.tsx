@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { FileText, Download, RefreshCw } from "lucide-react";
 
 type DocumentRecord = {
   id: string;
@@ -181,13 +182,13 @@ export default function DocumentGrid({
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-xl sm:p-8">
-      <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <section className="op-panel op-register">
+      <div className="op-panel-heading op-split-heading">
         <div>
-          <h2 className="text-2xl font-bold text-gray-900">
-            Your Documents
+          <h2 className="op-panel-title">
+            Your documents
           </h2>
-          <p className="mt-1 text-sm text-gray-600">
+          <p className="op-description">
             Documents stored in your organisation&apos;s private vault.
           </p>
         </div>
@@ -196,8 +197,9 @@ export default function DocumentGrid({
           type="button"
           onClick={() => void loadDocuments()}
           disabled={isLoading}
-          className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+          className="op-button op-secondary"
         >
+          <RefreshCw size={16} aria-hidden="true" />
           {isLoading ? "Refreshing…" : "Refresh"}
         </button>
       </div>
@@ -230,7 +232,7 @@ export default function DocumentGrid({
 
       {isLoading && (
         <div
-          className="rounded-xl bg-slate-50 p-8 text-center text-sm text-gray-600"
+          className="op-state"
           role="status"
           aria-live="polite"
         >
@@ -240,7 +242,7 @@ export default function DocumentGrid({
 
       {!isLoading && errorMessage && (
         <div
-          className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-800"
+          className="op-notice op-notice-error"
           role="alert"
         >
           <p className="font-semibold">Documents could not be loaded.</p>
@@ -257,11 +259,12 @@ export default function DocumentGrid({
       )}
 
       {!isLoading && !errorMessage && documents.length === 0 && (
-        <div className="rounded-xl border border-dashed border-gray-300 bg-slate-50 p-8 text-center">
-          <p className="font-semibold text-gray-800">
+        <div className="op-state op-empty">
+          <FileText className="op-empty-icon" aria-hidden="true" />
+          <p className="op-state-title">
             No documents uploaded yet
           </p>
-          <p className="mt-2 text-sm text-gray-600">
+          <p className="op-description">
             Your organisation&apos;s uploaded compliance documents will appear
             here.
           </p>
@@ -269,78 +272,79 @@ export default function DocumentGrid({
       )}
 
       {!isLoading && !errorMessage && documents.length > 0 && (
-        <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <div className="op-record-list">
           {documents.map((document) => (
             <article
               key={document.id}
-              className="rounded-xl border border-gray-200 p-5 transition hover:border-blue-200"
+              className="op-record"
             >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+              <div className="op-record-heading">
                 <div className="min-w-0">
-                  <h3 className="break-words font-semibold text-gray-900">
+                  <h3 className="op-record-name">
                     {document.fileName}
                   </h3>
-                  <p className="mt-1 text-sm text-gray-600">
+                  <p className="op-description">
                     {document.documentType}
                   </p>
                 </div>
 
                 <span
-                  className={`inline-flex w-fit shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${getStatusClasses(document.status)}`}
+                  className={`op-status ${getStatusClasses(document.status)}`}
                 >
                   {document.status}
                 </span>
               </div>
 
-              <dl className="mt-4 grid grid-cols-2 gap-3 text-sm">
+              <dl className="op-record-details">
                 <div>
-                  <dt className="text-gray-500">File size</dt>
-                  <dd className="mt-1 font-medium text-gray-800">
+                  <dt className="op-description">File size</dt>
+                  <dd className="op-detail-value">
                     {formatFileSize(document.fileSize)}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-gray-500">Uploaded</dt>
-                  <dd className="mt-1 font-medium text-gray-800">
+                  <dt className="op-description">Uploaded</dt>
+                  <dd className="op-detail-value">
                     {formatDate(document.uploadedAt)}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-gray-500">Verification</dt>
-                  <dd className="mt-1 font-medium text-gray-800">
+                  <dt className="op-description">Verification</dt>
+                  <dd className="op-detail-value">
                     {document.verified ? "Verified" : "Not verified"}
                   </dd>
                 </div>
 
                 {document.expiresAt && (
                   <div>
-                    <dt className="text-gray-500">Expires</dt>
-                    <dd className="mt-1 font-medium text-gray-800">
+                    <dt className="op-description">Expires</dt>
+                    <dd className="op-detail-value">
                       {formatDate(document.expiresAt)}
                     </dd>
                   </div>
                 )}
               </dl>
 
-              <div className="mt-5 border-t border-gray-100 pt-4">
+              <div className="op-record-actions">
                 <a
                   href={`/api/documents/${encodeURIComponent(document.id)}/download`}
-                  className="inline-flex items-center rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                  className="op-button op-secondary"
                 >
+                  <Download size={16} aria-hidden="true" />
                   Download document
                 </a>
 
                 {canReviewDocuments && document.status === "PENDING" && (
                   <div className="mt-4 space-y-3">
-                    <p className="text-sm text-gray-600">
+                    <p className="op-description">
                       Inspect the downloaded document before deciding.
                       Document verification alone does not establish
                       requirement compliance.
                     </p>
 
-                    <div className="flex flex-wrap gap-2">
+                    <div className="op-button-row">
                       <button
                         type="button"
                         disabled={reviewingId !== null}
@@ -351,7 +355,7 @@ export default function DocumentGrid({
                             void reviewDocument(document.id, "VERIFIED");
                           }
                         }}
-                        className="rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50"
+                        className="op-button op-primary"
                       >
                         Verify document
                       </button>
@@ -366,7 +370,7 @@ export default function DocumentGrid({
                             void reviewDocument(document.id, "REJECTED");
                           }
                         }}
-                        className="rounded-lg border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 disabled:opacity-50"
+                        className="op-button op-danger"
                       >
                         Reject document
                       </button>
@@ -380,7 +384,7 @@ export default function DocumentGrid({
       )}
 
       {!isLoading && !errorMessage && documents.length > 0 && (
-        <p className="mt-5 text-xs text-gray-500">
+        <p className="op-boundary">
           {documents.length} {documents.length === 1 ? "document" : "documents"}{" "}
           in your vault. Uploading a document does not mean it has been verified.
         </p>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import React, { useEffect, useRef, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { sendEvidenceMutation } from "@/lib/compliance/evidenceWorkspaceClient";
 
@@ -43,10 +43,10 @@ type Props = {
 };
 
 const inputClass =
-  "w-full rounded-xl border border-slate-300 bg-white p-3 text-slate-900";
+  "op-input";
 
 const buttonClass =
-  "rounded-xl bg-slate-900 px-5 py-3 font-medium text-white disabled:opacity-50";
+  "op-button op-primary";
 
 function downloadPath(id: string) {
   return `/api/documents/${encodeURIComponent(id)}/download`;
@@ -247,33 +247,33 @@ export default function EvidenceWorkspace({
   }
 
   return (
-    <section className="space-y-6 rounded-3xl border border-slate-200 bg-white p-8 text-slate-900">
+    <section className="op-panel op-evidence">
       <header>
-        <h2 className="text-2xl font-bold">Compliance evidence</h2>
-        <p className="mt-2 text-slate-600">
+        <h2 className="op-panel-title">Compliance evidence</h2>
+        <p className="op-description">
           Evidence is reviewed separately from checklist completion.
         </p>
       </header>
 
       {historical ? (
-        <p className="text-slate-600">
+        <p className="op-description">
           Historical assessment — evidence is read-only.
         </p>
       ) : (
         <div className="space-y-3">
-          <h3 className="font-semibold">Assessment requirements</h3>
+          <h3 className="op-subheading">Assessment requirements</h3>
 
           {requirements.length === 0 ? (
-            <p className="text-slate-600">No active requirements returned.</p>
+            <p className="op-description">No active requirements returned.</p>
           ) : (
-            <ul className="divide-y rounded-xl border border-slate-200">
+            <ul className="op-requirements">
               {requirements.map(item => (
-                <li key={item.id} className="flex flex-wrap justify-between gap-3 p-4">
+                <li key={item.id} className="op-requirement">
                   <div>
-                    <p className="text-xs text-slate-500">{item.code}</p>
+                    <p className="op-description">{item.code}</p>
                     <p className="font-medium">{item.title}</p>
                   </div>
-                  <span className="text-sm text-slate-600">
+                  <span className="op-description">
                     {applicabilityLabel(item.applicability)}
                   </span>
                 </li>
@@ -284,17 +284,17 @@ export default function EvidenceWorkspace({
       )}
 
       {loading ? (
-        <p role="status" className="text-slate-600">Loading evidence...</p>
+        <p role="status" className="op-description">Loading evidence...</p>
       ) : loadError ? (
-        <p role="alert" className="text-red-700">{loadError}</p>
+        <p role="alert" className="op-notice op-notice-error">{loadError}</p>
       ) : (
         <>
           {canSubmit && (
-            <form onSubmit={submit} className="space-y-4 rounded-2xl border border-slate-200 p-5">
-              <h3 className="font-semibold">Submit supporting evidence</h3>
+            <form onSubmit={submit} className="op-form op-evidence-form">
+              <h3 className="op-subheading">Submit supporting evidence</h3>
 
               <label className="block">
-                <span className="mb-1 block text-sm font-medium">Requirement</span>
+                <span className="op-label">Requirement</span>
                 <select
                   required
                   disabled={busy}
@@ -312,7 +312,7 @@ export default function EvidenceWorkspace({
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-sm font-medium">Private vault document</span>
+                <span className="op-label">Private vault document</span>
                 <select
                   required
                   disabled={busy}
@@ -330,13 +330,13 @@ export default function EvidenceWorkspace({
               </label>
 
               {documents.length === 0 && (
-                <Link href="/dashboard/documents" className="font-medium text-blue-700">
+                <Link href="/dashboard/documents" className="op-link">
                   Open document vault
                 </Link>
               )}
 
               <label className="block">
-                <span className="mb-1 block text-sm font-medium">Evidence title</span>
+                <span className="op-label">Evidence title</span>
                 <input
                   required
                   maxLength={200}
@@ -348,7 +348,7 @@ export default function EvidenceWorkspace({
               </label>
 
               <label className="block">
-                <span className="mb-1 block text-sm font-medium">Supporting notes</span>
+                <span className="op-label">Supporting notes</span>
                 <textarea
                   maxLength={4000}
                   disabled={busy}
@@ -375,39 +375,39 @@ export default function EvidenceWorkspace({
           )}
 
           <div className="space-y-4">
-            <h3 className="font-semibold">Evidence register</h3>
+            <h3 className="op-subheading">Evidence register</h3>
 
             {records.length === 0 ? (
-              <p className="text-slate-600">No evidence recorded for this assessment.</p>
+              <p className="op-description">No evidence recorded for this assessment.</p>
             ) : records.map(item => (
-              <article key={item.id} className="space-y-3 rounded-2xl border border-slate-200 p-5">
-                <div className="flex flex-wrap justify-between gap-3">
-                  <h4 className="font-semibold">{item.title}</h4>
-                  <span className="text-sm font-medium">{item.status}</span>
+              <article key={item.id} className="op-record op-evidence-record">
+                <div className="op-record-heading">
+                  <h4 className="op-subheading">{item.title}</h4>
+                  <span className="op-status op-neutral-status">{item.status}</span>
                 </div>
 
-                <p className="text-sm text-slate-600">
+                <p className="op-description">
                   {item.requirement?.title ?? "Requirement unavailable"}
                 </p>
 
                 {item.document ? (
                   <a
                     href={downloadPath(item.document.id)}
-                    className="font-medium text-blue-700 underline"
+                    className="op-link underline"
                   >
                     Download {item.document.fileName}
                   </a>
                 ) : (
-                  <p className="text-sm text-slate-600">Linked document unavailable.</p>
+                  <p className="op-description">Linked document unavailable.</p>
                 )}
 
-                {item.notes && <p className="text-sm text-slate-700">{item.notes}</p>}
+                {item.notes && <p className="op-description">{item.notes}</p>}
 
                 {canReview && (
                   <button
                     type="button"
                     disabled={busy}
-                    className="font-medium text-blue-700 disabled:opacity-50"
+                    className="op-button op-secondary"
                     onClick={() => {
                       setReviewId(item.id);
                       setReviewNotes("");
@@ -419,13 +419,13 @@ export default function EvidenceWorkspace({
                 )}
 
                 {canReview && reviewId === item.id && (
-                  <div className="space-y-3 border-t border-slate-200 pt-4">
-                    <p className="text-sm text-slate-600">
+                  <div className="op-review-form">
+                    <p className="op-description">
                       Inspect the document and its relevance before making a decision.
                     </p>
 
                     <label className="block">
-                      <span className="mb-1 block text-sm font-medium">Review notes</span>
+                      <span className="op-label">Review notes</span>
                       <textarea
                         disabled={busy}
                         maxLength={4000}
@@ -435,7 +435,7 @@ export default function EvidenceWorkspace({
                       />
                     </label>
 
-                    <div className="flex flex-wrap gap-3">
+                    <div className="op-button-row">
                       <button
                         type="button"
                         className={buttonClass}
@@ -454,7 +454,7 @@ export default function EvidenceWorkspace({
 
                       <button
                         type="button"
-                        className="rounded-xl border border-red-300 px-5 py-3 font-medium text-red-700 disabled:opacity-50"
+                        className="op-button op-danger"
                         disabled={busy || !reviewNotes.trim() || item.status === "REJECTED"}
                         onClick={() => void review(item, "REJECTED")}
                       >
@@ -470,7 +470,7 @@ export default function EvidenceWorkspace({
       )}
 
       {mutationError && (
-        <p role="alert" className="text-red-700">{mutationError}</p>
+        <p role="alert" className="op-notice op-notice-error">{mutationError}</p>
       )}
     </section>
   );

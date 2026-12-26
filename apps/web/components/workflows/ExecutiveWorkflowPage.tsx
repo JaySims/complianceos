@@ -1,6 +1,6 @@
 "use client";
 
-import {
+import React, {
   useEffect,
   useRef,
   useState,
@@ -103,13 +103,15 @@ export default function ExecutiveWorkflowPage({
     }
   }
 
+  const Container = workflowId === "compliance" ? "section" : "main";
+
   return (
-    <main className="min-h-screen bg-slate-50 px-6 py-10 lg:px-10">
-      <div className="mx-auto max-w-6xl">
+    <Container className="spatial-operation op-workflow-page" data-workflow={workflowId}>
+      <div className="op-workflow-page-body">
 
         <Link
           href="/workspace"
-          className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500"
+          className="op-link op-back"
         >
           <ArrowLeft className="h-4 w-4" />
           Back to Executive Workspace
@@ -118,14 +120,14 @@ export default function ExecutiveWorkflowPage({
         {error && (
           <section
             role="alert"
-            className="mt-8 rounded-3xl border border-amber-200 bg-amber-50 p-6 text-amber-900"
+            className="op-notice op-notice-warning"
           >
             {error}
           </section>
         )}
 
         {!current && !error && (
-          <p role="status" className="mt-8 text-slate-700">
+          <p role="status" className="op-state">
             Loading saved checklist...
           </p>
         )}
@@ -133,7 +135,7 @@ export default function ExecutiveWorkflowPage({
         {current && (
           <>
             {current.completed && (
-              <section className="mt-8 rounded-3xl border border-emerald-200 bg-emerald-50 p-6">
+              <section className="op-notice op-notice-success">
                 <div className="flex items-center gap-3">
                   <CheckCircle2 className="h-6 w-6 text-emerald-600" />
                   <h2 className="font-bold text-emerald-900">
@@ -148,7 +150,7 @@ export default function ExecutiveWorkflowPage({
               </section>
             )}
 
-            <div className="mt-8">
+            <div className="op-workflow-content">
               <ExecutiveWorkflowRenderer
                 workflow={workflow}
                 completedStepIds={current.completedStepIds}
@@ -159,7 +161,7 @@ export default function ExecutiveWorkflowPage({
 
             <Link
               href="/dashboard/documents"
-              className="mt-6 inline-block font-semibold text-blue-700"
+              className="op-link op-vault-link"
             >
               Open document vault
             </Link>
@@ -167,6 +169,6 @@ export default function ExecutiveWorkflowPage({
         )}
 
       </div>
-    </main>
+    </Container>
   );
 }

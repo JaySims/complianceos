@@ -1,7 +1,8 @@
 
 "use client";
 
-import { useRef, useState } from "react";
+import React, { useRef, useState } from "react";
+import { Upload, FileText } from "lucide-react";
 import type { ChangeEvent, FormEvent } from "react";
 
 const MAX_FILE_SIZE = 25 * 1024 * 1024;
@@ -278,22 +279,22 @@ export default function UploadCard({
   }
 
   return (
-    <section className="rounded-2xl bg-white p-6 shadow-xl sm:p-8">
-      <div className="mb-6">
-        <h2 className="text-2xl font-bold text-gray-900">
-          Upload Compliance Document
+    <section className="op-panel op-upload">
+      <div className="op-panel-heading">
+        <h2 className="op-panel-title">
+          Upload document
         </h2>
-        <p className="mt-2 text-sm text-gray-600">
+        <p className="op-description">
           Upload a document to your organisation&apos;s private document
           vault. Uploaded documents remain pending until separately verified.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} className="op-form">
         <div>
           <label
             htmlFor="documentType"
-            className="mb-2 block text-sm font-semibold text-gray-800"
+            className="op-label"
           >
             Document type
           </label>
@@ -305,7 +306,7 @@ export default function UploadCard({
               setDocumentType(event.target.value as DocumentType)
             }
             disabled={isBusy}
-            className="w-full rounded-xl border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:bg-gray-100"
+            className="op-input"
           >
             {DOCUMENT_TYPES.map((type) => (
               <option key={type} value={type}>
@@ -330,30 +331,26 @@ export default function UploadCard({
           tabIndex={isBusy ? -1 : 0}
           aria-label="Choose a compliance document"
           aria-disabled={isBusy}
-          className={`rounded-xl border-2 border-dashed border-blue-400 p-8 text-center transition sm:p-12 ${
-            isBusy
-              ? "cursor-not-allowed bg-gray-50 opacity-70"
-              : "cursor-pointer hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500"
-          }`}
+          className="op-upload-target"
         >
-          <div className="mb-3 text-3xl" aria-hidden="true">
-            ↑
+          <div className="op-upload-icon" aria-hidden="true">
+            {file ? <FileText aria-hidden="true" /> : <Upload aria-hidden="true" />}
           </div>
 
-          <p className="text-lg font-semibold text-gray-900">
+          <p className="op-upload-title">
             {file ? "Document selected" : "Click to choose a document"}
           </p>
 
-          <p className="mt-2 text-sm text-gray-500">
+          <p className="op-description">
             PDF, PNG, JPEG or DOCX · Maximum 25 MB
           </p>
 
           {file && (
-            <div className="mt-5 rounded-lg bg-blue-50 p-4 text-left">
-              <p className="break-words font-semibold text-blue-900">
+            <div className="op-file-selected">
+              <p className="op-file-name">
                 {file.name}
               </p>
-              <p className="mt-1 text-sm text-blue-700">
+              <p className="op-description">
                 {formatFileSize(file.size)}
               </p>
             </div>
@@ -372,23 +369,23 @@ export default function UploadCard({
 
         {(stage === "uploading" || stage === "finalizing") && (
           <div
-            className="space-y-2"
+            className="op-upload-progress"
             aria-live="polite"
             aria-atomic="true"
           >
-            <div className="flex items-center justify-between gap-4 text-sm">
-              <span className="font-medium text-gray-700">
+            <div className="op-progress-label">
+              <span className="op-description">
                 {stage === "uploading"
                   ? "Uploading to private storage…"
                   : "Verifying upload and saving document record…"}
               </span>
-              <span className="font-semibold tabular-nums text-blue-700">
+              <span className="op-progress-value">
                 {stage === "uploading" ? `${progress}%` : "Please wait"}
               </span>
             </div>
 
             <div
-              className="h-2 overflow-hidden rounded-full bg-gray-200"
+              className="op-progress-track"
               role="progressbar"
               aria-label="Document upload progress"
               aria-valuemin={0}
@@ -396,7 +393,7 @@ export default function UploadCard({
               aria-valuenow={stage === "uploading" ? progress : 100}
             >
               <div
-                className={`h-full rounded-full bg-blue-600 transition-all duration-200 ${
+                className={`op-progress-fill ${
                   stage === "finalizing" ? "animate-pulse" : ""
                 }`}
                 style={{
@@ -410,7 +407,7 @@ export default function UploadCard({
         {stage === "error" && errorMessage && (
           <div
             role="alert"
-            className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+            className="op-notice op-notice-error"
           >
             <p className="font-semibold">Upload needs attention</p>
             <p className="mt-1 break-words">{errorMessage}</p>
@@ -425,7 +422,7 @@ export default function UploadCard({
         {stage === "success" && uploadedDocument && (
           <div
             role="status"
-            className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-900"
+            className="op-notice op-notice-success"
           >
             <p className="font-semibold">Document uploaded successfully.</p>
             <p className="mt-1 break-words">
@@ -437,18 +434,18 @@ export default function UploadCard({
                 {uploadedDocument.status}
               </span>
             </p>
-            <p className="mt-2 text-xs text-green-800">
+            <p className="mt-2 text-xs">
               Uploading does not constitute compliance approval or document
               verification.
             </p>
           </div>
         )}
 
-        <div className="flex flex-col gap-3 sm:flex-row">
+        <div className="op-button-row">
           <button
             type="submit"
             disabled={!file || isBusy}
-            className="inline-flex flex-1 items-center justify-center rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-gray-300"
+            className="op-button op-primary op-fill"
           >
             {stage === "uploading"
               ? "Uploading…"
@@ -462,7 +459,7 @@ export default function UploadCard({
               type="button"
               onClick={resetUpload}
               disabled={isBusy}
-              className="rounded-xl border border-gray-300 px-5 py-3 font-semibold text-gray-700 transition hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="op-button op-secondary"
             >
               {stage === "success" ? "Upload another" : "Clear"}
             </button>
