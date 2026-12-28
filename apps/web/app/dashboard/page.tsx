@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 import AIMorningBriefing from
   "@/components/morning/AIMorningBriefing";
@@ -56,15 +56,15 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <main className="min-h-screen space-y-8 bg-slate-50 px-8 py-8">
+    <main className="spatial-dashboard-page">
       {error ? (
-        <p role="alert" className="text-slate-700">
+        <p role="alert" className="spatial-dashboard-state">
           {error}
         </p>
       ) : summary ? (
         <AIMorningBriefing summary={summary} />
       ) : (
-        <p role="status" className="text-slate-700">
+        <p role="status" className="spatial-dashboard-state">
           Loading organisation data...
         </p>
       )}

@@ -109,13 +109,16 @@ export default function ExecutiveWorkflowPage({
     <Container className="spatial-operation op-workflow-page" data-workflow={workflowId}>
       <div className="op-workflow-page-body">
 
-        <Link
-          href="/workspace"
-          className="op-link op-back"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to Executive Workspace
-        </Link>
+        {workflowId !== "compliance" && (
+          <Link
+            href="/dashboard"
+            prefetch={false}
+            className="op-link op-back"
+          >
+            <ArrowLeft aria-hidden="true" className="h-4 w-4" />
+            Back to executive overview
+          </Link>
+        )}
 
         {error && (
           <section
@@ -161,6 +164,7 @@ export default function ExecutiveWorkflowPage({
 
             <Link
               href="/dashboard/documents"
+              prefetch={false}
               className="op-link op-vault-link"
             >
               Open document vault

@@ -2074,9 +2074,13 @@
   position: absolute;
   z-index: -1;
   inset: 0;
+  /* The gradients and artwork now share the same image-sized canvas. */
+  width: min(100%, 680px);
+  margin-inline: auto;
   background:
-    linear-gradient(90deg, #f5f1e9 0%, rgba(245, 241, 233, .92) 13%, transparent 34%, transparent 66%, rgba(245, 241, 233, .91) 87%, #f5f1e9 100%),
-    url("/complianceos-evidence-landscape.webp") center 58% / auto 125% no-repeat;
+    linear-gradient(90deg, #f5f1e9, transparent 19%, transparent 81%, #f5f1e9),
+    linear-gradient(180deg, #f5f1e9, transparent 13%, transparent 85%, #f5f1e9),
+    url("/complianceos-evidence-landscape.webp") center 58% / cover no-repeat;
   background-color: #f5f1e9;
 }
 
@@ -2435,6 +2439,8 @@
     z-index: 0;
     grid-column: 1 / -1;
     grid-row: 2;
+    width: 100%;
+    margin-inline: 0;
     min-height: 190px;
     background:
       linear-gradient(180deg, rgba(245, 241, 233, .85) 0%, transparent 16%, transparent 82%, rgba(245, 241, 233, .7) 100%),
@@ -2656,10 +2662,33 @@
   border: 1px solid #b6cbc5;
   border-radius: 10px;
   padding: 11px 13px;
-  background: #fff !important;
+  background-color: #fff !important;
   color: var(--op-ink) !important;
   font-size: 16px;
   line-height: 1.4;
+}
+
+/* Keep native select semantics and picker behaviour, including on iOS.
+   Remove the short desktop Safari bezel and supply a matching chevron. */
+.spatial-operation select.op-input {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 48px;
+  padding-inline-end: 40px;
+  background-image:
+    linear-gradient(45deg, transparent 50%, #32685f 50%),
+    linear-gradient(135deg, #32685f 50%, transparent 50%) !important;
+  background-position: calc(100% - 19px) center, calc(100% - 13px) center !important;
+  background-size: 6px 6px, 6px 6px !important;
+  background-repeat: no-repeat !important;
+}
+
+@media (forced-colors: active) {
+  .spatial-operation select.op-input {
+    -webkit-appearance: auto;
+    appearance: auto;
+    background-image: none !important;
+  }
 }
 
 .spatial-operation textarea.op-input {
@@ -2668,7 +2697,7 @@
 }
 
 .spatial-operation .op-input:disabled {
-  background: #ecefea !important;
+  background-color: #ecefea !important;
   color: #59666a !important;
   cursor: not-allowed;
 }
@@ -3443,5 +3472,57 @@
   .spatial-operation :is(.op-button, .op-progress-fill, .op-input) {
     transition: none;
     animation: none;
+  }
+}
+
+/* Integrated experience — scoped finishing details for authenticated routes. */
+html:has(.cos-spatial-workspace) {
+  scroll-behavior: auto;
+  scrollbar-color: #6b998e #e8ede7;
+}
+
+html:has(.cos-spatial-workspace)::-webkit-scrollbar-track {
+  background: #e8ede7;
+}
+
+html:has(.cos-spatial-workspace)::-webkit-scrollbar-thumb {
+  background: #6b998e;
+}
+
+.cos-spatial-workspace .spatial-dashboard-state {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  padding: 20px;
+  border: 1px solid #d4ded7;
+  border-radius: 14px;
+  background: #f4f6f0;
+  color: #48636b;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: center;
+}
+
+.cos-spatial-workspace .spatial-dashboard-state[role="alert"] {
+  background: #fff3ed;
+  border-color: #e1b7ac;
+  color: #8b3425;
+}
+
+.spatial-executive :is(.spatial-action, .spatial-executive-link):focus-visible {
+  outline: 2px solid #19786d;
+  outline-offset: 3px;
+}
+
+@container (max-width: 430px) {
+  .spatial-executive .spatial-executive-link {
+    min-height: 44px;
+  }
+}
+
+@container (max-width: 320px) {
+  .spatial-assessment-metrics,
+  .spatial-operation .op-workflow-stats {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

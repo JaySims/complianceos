@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useSyncExternalStore } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -10,6 +10,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import type { DashboardSummary } from "@/lib/dashboard/dashboardSummary";
+import {
+  getBrowserGreeting,
+  getServerGreeting,
+  subscribeWorkspaceGreeting,
+} from "@/lib/workspace/workspaceGreeting";
 
 type Props = {
   summary: DashboardSummary;
@@ -18,12 +23,11 @@ type Props = {
 // Presentation only. The API continues to own the counts, derived checklist
 // progress, assessment authority and permissions.
 export default function AIMorningBriefing({ summary }: Props) {
-  const hour = new Date().getHours();
-  const greeting = hour < 12
-    ? "Good morning"
-    : hour < 18
-      ? "Good afternoon"
-      : "Good evening";
+  const greeting = useSyncExternalStore(
+    subscribeWorkspaceGreeting,
+    getBrowserGreeting,
+    getServerGreeting
+  );
 
   // Follow the existing workflow order, not a fabricated risk ranking.
   const nextWorkflow = summary.workflows.find(

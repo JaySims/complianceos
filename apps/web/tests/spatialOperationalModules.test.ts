@@ -17,6 +17,8 @@ describe("Spatial operational module presentation", () => {
     expect(html).toContain("Maximum 25 MB");
     expect(html).toContain("Uploaded documents remain pending");
     expect(html).toContain('aria-label="Choose a compliance document"');
+    expect(html).toMatch(/<label[^>]*for="documentType"[^>]*>/);
+    expect(html).toMatch(/<select[^>]*id="documentType"[^>]*>/);
     expect(html).toMatch(/<button[^>]*type="submit"[^>]*disabled[^>]*>/);
     expect(html).toContain("Loading your documents");
     expect(html).not.toContain("No documents uploaded yet");
@@ -35,6 +37,8 @@ describe("Spatial operational module presentation", () => {
     expect(html).not.toContain("Compliance Score");
     expect(html).not.toContain("No authoritative compliance frameworks are currently established.");
     expect(html.match(/<main\b/g)).toHaveLength(1);
+    expect(html).not.toContain("Back to Executive Workspace");
+    expect(html).not.toContain("Back to executive overview");
   });
 
   it("keeps historical evidence read-only even with supplied mutation permissions", () => {
@@ -100,6 +104,9 @@ describe("Spatial operational module presentation", () => {
     }));
     expect(html).toContain('data-workflow="funding"');
     expect(html).toContain("Loading saved checklist");
+    expect(html).toContain('href="/dashboard"');
+    expect(html).toContain("Back to executive overview");
+    expect(html).not.toContain('href="/workspace"');
     expect(html).not.toContain("<progress");
     expect(html).not.toContain("Mark done");
   });

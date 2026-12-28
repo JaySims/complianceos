@@ -1,6 +1,12 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import DashboardPage from "@/app/dashboard/page";
+import {
+  getBrowserGreeting,
+  getServerGreeting,
+  subscribeWorkspaceGreeting,
+} from "@/lib/workspace/workspaceGreeting";
 import AIMorningBriefing from "@/components/morning/AIMorningBriefing";
 import { buildDashboardSummary, type DashboardSummary } from "@/lib/dashboard/dashboardSummary";
 
@@ -20,7 +26,7 @@ function render(value: DashboardSummary) {
 describe("Spatial Intelligence executive dashboard", () => {
   it("renders the actual empty organisation and established navigation", () => {
     const html = render(summary);
-    expect(html).toContain("QA Administrator");
+    expect(html).toContain("Welcome, QA Administrator");
     expect(html).toContain("QA Organisation");
     expect(html).toContain("Evidence landscape");
     expect(html).toContain("Documents recorded");
@@ -161,5 +167,78 @@ describe("Spatial Intelligence executive dashboard", () => {
     expect(html).toContain("Some saved progress requires review");
     expect(html).not.toContain("All tasks self-reported as done.");
     expect(html).not.toContain("<progress");
+  });
+});
+
+describe("Integrated executive experience", () => {
+  it("renders a neutral loading state before organisation data arrives", () => {
+    const html = renderToStaticMarkup(createElement(DashboardPage));
+    expect(html).toContain('role="status"');
+    expect(html).toContain("spatial-dashboard-state");
+    expect(html).toContain("Loading organisation data");
+    expect(html).not.toContain("Evidence landscape");
+  });
+
+  it.each([
+    [0, "Good morning"],
+    [11, "Good morning"],
+    [12, "Good afternoon"],
+    [17, "Good afternoon"],
+    [18, "Good evening"],
+    [23, "Good evening"],
+  ] as const)("uses the viewer's local hour %i", (hour, greeting) => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date(2026, 11, 28, hour, 0, 0));
+      expect(getBrowserGreeting()).toBe(greeting);
+      expect(getServerGreeting()).toBe("Welcome");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("rechecks the greeting on time changes and returning to the tab, then cleans up", () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 11, 28, 11, 59, 0));
+    const browserWindow = Object.assign(new EventTarget(), {
+      setInterval: globalThis.setInterval,
+      clearInterval: globalThis.clearInterval,
+    });
+    const browserDocument = new EventTarget();
+    vi.stubGlobal("window", browserWindow);
+    vi.stubGlobal("document", browserDocument);
+
+    const seen: string[] = [];
+    const unsubscribe = subscribeWorkspaceGreeting(() => {
+      seen.push(getBrowserGreeting());
+    });
+
+    try {
+      vi.advanceTimersByTime(60_000);
+      expect(seen).toEqual(["Good afternoon"]);
+
+      vi.setSystemTime(new Date(2026, 11, 28, 18, 0, 0));
+      browserWindow.dispatchEvent(new Event("focus"));
+      expect(seen.at(-1)).toBe("Good evening");
+
+      vi.setSystemTime(new Date(2026, 11, 29, 8, 0, 0));
+      browserDocument.dispatchEvent(new Event("visibilitychange"));
+      expect(seen.at(-1)).toBe("Good morning");
+
+      browserWindow.dispatchEvent(new Event("pageshow"));
+      expect(seen).toHaveLength(4);
+
+      unsubscribe();
+      browserWindow.dispatchEvent(new Event("focus"));
+      browserWindow.dispatchEvent(new Event("pageshow"));
+      browserDocument.dispatchEvent(new Event("visibilitychange"));
+      vi.advanceTimersByTime(60_000);
+      expect(seen).toHaveLength(4);
+      expect(vi.getTimerCount()).toBe(0);
+    } finally {
+      unsubscribe();
+      vi.unstubAllGlobals();
+      vi.useRealTimers();
+    }
   });
 });
