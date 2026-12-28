@@ -20,7 +20,7 @@ export default function DocumentsPage() {
         <span className="op-heading-icon"><FileText aria-hidden="true" /></span>
         <div>
           <h1>Document vault</h1>
-          <p>Manage supporting records in your organisation&apos;s private vault.</p>
+          <p><strong>Trust begins with evidence.</strong>{" "}Manage supporting records in your organisation&apos;s private vault.</p>
         </div>
       </header>
 

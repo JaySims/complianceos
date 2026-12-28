@@ -1,3 +1,4 @@
+import React from "react";
 import Link from "next/link";
 import SignatureMark from "@/components/brand/SignatureMark";
 
@@ -102,9 +103,10 @@ export default function Home() {
           >
             <div className="signature-hero-art" aria-hidden="true" />
             <div className="signature-hero-copy">
-              <h1 id="signature-title">See compliance differently.</h1>
+              <h1 id="signature-title">Build trust. Connect globally. Grow confidently.</h1>
               <p>
-                Connect documents, evidence and assessments in one workspace.
+                Organise your business evidence, review compliance and prepare
+                for new opportunities — one connected workspace.
               </p>
               <div className="signature-hero-actions">
                 <Link href="/register" className="signature-primary">
@@ -126,7 +128,7 @@ export default function Home() {
           <section id="platform" className="signature-platform" aria-labelledby="signature-platform-title">
             <div className="signature-platform-heading">
               <h2 id="signature-platform-title">
-                A structured workspace for your organisation.
+                A stronger foundation for your business.
               </h2>
               <p>
                 Organise supporting records, review evidence and understand
@@ -181,6 +183,19 @@ export default function Home() {
               <Link href="/register" className="signature-primary">
                 Create workspace
               </Link>
+            </section>
+
+            <section className="signature-vision" aria-labelledby="signature-vision-title">
+              <h2 id="signature-vision-title">Our vision for a connected global business ecosystem</h2>
+              <p>
+                We aim to help organisations discover one another, gain exposure,
+                exchange services and opportunities, and access industry-specific
+                knowledge through a dedicated AI Copilot.
+              </p>
+              <p className="signature-vision-status">
+                Business discovery, marketplace exchange and the AI Copilot are
+                planned capabilities, not yet available.
+              </p>
             </section>
           </section>
 

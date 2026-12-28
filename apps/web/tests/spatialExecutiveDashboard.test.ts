@@ -28,6 +28,7 @@ describe("Spatial Intelligence executive dashboard", () => {
     const html = render(summary);
     expect(html).toContain("Welcome, QA Administrator");
     expect(html).toContain("QA Organisation");
+    expect(html).toContain("See further. Decide with confidence.");
     expect(html).toContain("Evidence landscape");
     expect(html).toContain("Documents recorded");
     expect(html).toContain("Assessments recorded");

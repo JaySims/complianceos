@@ -138,6 +138,10 @@ export default function RegisterPage() {
     <AuthenticationLayout
       title="Create your workspace"
       description="Set up your account and organisation details."
+      brandMessage={{
+        title: "Every great enterprise begins with a foundation.",
+        description: "Establish your business identity and prepare for new opportunities.",
+      }}
     >
       <form
         onSubmit={handleSubmit}

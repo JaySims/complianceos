@@ -13,6 +13,7 @@ describe("Spatial operational module presentation", () => {
     const html = renderToStaticMarkup(createElement(DocumentsPage));
     expect(html).toContain("op-vault-grid");
     expect(html).toContain("Document vault");
+    expect(html).toContain("Trust begins with evidence.");
     expect(html).toContain("Your documents");
     expect(html).toContain("Maximum 25 MB");
     expect(html).toContain("Uploaded documents remain pending");
@@ -28,6 +29,7 @@ describe("Spatial operational module presentation", () => {
   it("distinguishes a loading framework portfolio from an empty or scored assessment", () => {
     const html = renderToStaticMarkup(createElement(ComplianceWorkspace));
     expect(html).toContain("op-compliance-grid");
+    expect(html).toContain("Turn complexity into clarity.");
     expect(html).toContain("Authoritative compliance portfolio");
     expect(html).toContain("Establish a compliance framework");
     expect(html).toContain("Loading compliance frameworks");
@@ -65,6 +67,13 @@ describe("Spatial operational module presentation", () => {
       }));
       const progress = Math.round(100 / workflow.steps.length);
       expect(html).toContain(workflow.title);
+      const expectedMessage = {
+        governance: "Strong businesses are built on strong foundations.",
+        compliance: "Track internal compliance review tasks.",
+        funding: "Prepare today. Grow tomorrow.",
+        procurement: "Be ready when opportunity arrives.",
+      }[workflowId];
+      expect(html).toContain(expectedMessage);
       expect(html).toContain(workflow.estimatedCompletion);
       expect(html).toContain(`1 of ${workflow.steps.length}`);
       expect(html).toContain(`${progress}%`);

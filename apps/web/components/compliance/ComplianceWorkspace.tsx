@@ -253,7 +253,7 @@ export default function ComplianceWorkspace() {
         <span className="op-heading-icon"><ShieldCheck aria-hidden="true" /></span>
         <div>
           <h1>Compliance &amp; evidence</h1>
-          <p>Review established frameworks, assessment results and supporting evidence.</p>
+          <p><strong>Turn complexity into clarity.</strong>{" "}Review established frameworks, assessment results and supporting evidence.</p>
         </div>
       </header>
       <div className="op-compliance-grid">

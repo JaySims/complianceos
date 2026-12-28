@@ -61,6 +61,7 @@ vi.mock("@/lib/auth/securityLogger", () => ({
   logAuthenticationFailure: mocks.logFailure,
 }));
 
+import HomePage from "@/app/page";
 import RegisterPage from "@/app/register/page";
 import LoginPage from "@/app/login/page";
 import SignupPage from "@/app/signup/page";
@@ -144,9 +145,9 @@ function registrationRequest(
 describe("Onboarding product integrity", () => {
 
   it.each([
-    ["sign-in", LoginPage, "Welcome back"],
-    ["registration", RegisterPage, "Create your workspace"],
-  ] as const)("renders the shared Signature Fusion %s layout", (_name, Page, title) => {
+    ["sign-in", LoginPage, "Welcome back", "Your next opportunity starts here."],
+    ["registration", RegisterPage, "Create your workspace", "Every great enterprise begins with a foundation."],
+  ] as const)("renders the shared Signature Fusion %s layout", (_name, Page, title, brandTitle) => {
     const html = renderToStaticMarkup(createElement(Page));
 
     expect(html).toContain('class="cos cos-auth cos-signature-auth"');
@@ -155,7 +156,24 @@ describe("Onboarding product integrity", () => {
     expect(html).toContain("Back to homepage");
     expect(html).toContain('<h1 id="auth-title">' + title + '</h1>');
     expect(html).toContain('aria-labelledby="auth-title"');
+    expect(html).toContain('<h2>' + brandTitle + '</h2>');
+    expect(html).toContain('<p class="signature-auth-mobile-message">' + brandTitle + '</p>');
     expect(html).toContain("establish verified regulatory compliance");
+  });
+
+  it("communicates the brand vision without presenting planned capabilities as available", () => {
+    const html = renderToStaticMarkup(createElement(HomePage));
+
+    expect(html).toContain("Build trust. Connect globally. Grow confidently.");
+    expect(html).toContain("A stronger foundation for your business.");
+    expect(html).toContain("Our vision for a connected global business ecosystem");
+    expect(html).toContain("industry-specific");
+    expect(html).toContain("dedicated AI Copilot");
+    expect(html).toMatch(/Business discovery, marketplace exchange and the AI Copilot are\s+planned capabilities, not yet available\./);
+    expect(html).toContain('href="/register"');
+    expect(html).toContain('href="/login"');
+    expect(html).toContain("establish regulatory compliance or financial eligibility.");
+    expect(html).not.toContain("Talk to your AI Copilot");
   });
 
   it("renders labelled login fields and the registration link", () => {

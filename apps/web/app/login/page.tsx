@@ -61,6 +61,10 @@ export default function LoginPage() {
     <AuthenticationLayout
       title="Welcome back"
       description="Sign in to your organisation workspace."
+      brandMessage={{
+        title: "Your next opportunity starts here.",
+        description: "Return to your workspace and continue building your organisation.",
+      }}
     >
       <form
         onSubmit={handleLogin}

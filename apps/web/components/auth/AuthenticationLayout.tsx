@@ -4,12 +4,17 @@ import SignatureMark from "@/components/brand/SignatureMark";
 type Props = {
   title: string;
   description: string;
+  brandMessage?: { title: string; description: string };
   children: ReactNode;
 };
 
 export default function AuthenticationLayout({
   title,
   description,
+  brandMessage = {
+    title: "Build trust. Connect globally. Grow confidently.",
+    description: "Connect documents, evidence and assessments in one workspace.",
+  },
   children,
 }: Props) {
   return (
@@ -36,6 +41,7 @@ export default function AuthenticationLayout({
             <header className="cos-auth-heading">
               <h1 id="auth-title">{title}</h1>
               <p>{description}</p>
+              <p className="signature-auth-mobile-message">{brandMessage.title}</p>
             </header>
 
             {children}
@@ -45,10 +51,8 @@ export default function AuthenticationLayout({
         <aside className="signature-auth-scene">
           <div className="signature-auth-art" aria-hidden="true" />
           <div className="signature-auth-message">
-            <h2>See compliance differently.</h2>
-            <p>
-              Connect documents, evidence and assessments in one workspace.
-            </p>
+            <h2>{brandMessage.title}</h2>
+            <p>{brandMessage.description}</p>
           </div>
         </aside>
       </main>

@@ -8,7 +8,7 @@ import { MissionProvider } from "@/contexts/MissionContext";
 
 export const metadata: Metadata = {
   title: "ComplianceOS",
-  description: "Enterprise compliance and evidence workspace",
+  description: "Organise business evidence, review compliance and prepare for new opportunities in one workspace.",
 };
 
 export default function RootLayout({

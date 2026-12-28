@@ -41,6 +41,10 @@ export default function AIMorningBriefing({ summary }: Props) {
           {greeting}{summary.viewerName.trim() ? `, ${summary.viewerName}` : ""}
         </h1>
         <p>{summary.organizationName}</p>
+        <p className="spatial-brand-message">
+          <strong>See further. Decide with confidence.</strong>{" "}
+          Understand your organisation&apos;s evidence, progress and priorities.
+        </p>
       </header>
 
       <div className="spatial-executive-grid">

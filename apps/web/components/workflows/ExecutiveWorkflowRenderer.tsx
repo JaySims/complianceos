@@ -51,6 +51,12 @@ export default function ExecutiveWorkflowRenderer({
     procurement: Briefcase,
   }[workflow.id];
   const Heading = workflow.id === "compliance" ? "h2" : "h1";
+  const brandMessage = {
+    governance: "Strong businesses are built on strong foundations.",
+    compliance: null, // The compliance workspace already introduces this module.
+    funding: "Prepare today. Grow tomorrow.",
+    procurement: "Be ready when opportunity arrives.",
+  }[workflow.id];
 
   return (
     <div className="op-workflow">
@@ -61,11 +67,14 @@ export default function ExecutiveWorkflowRenderer({
           </span>
           <div>
             <Heading>{workflow.title}</Heading>
-            <p>{workflow.id === "governance"
-              ? "Review organisational governance tasks and supporting records."
-              : workflow.id === "compliance"
-                ? "Track internal compliance review tasks."
-                : workflow.subtitle}</p>
+            <p>
+              {brandMessage && <><strong>{brandMessage}</strong>{" "}</>}
+              {workflow.id === "governance"
+                ? "Review organisational governance tasks and supporting records."
+                : workflow.id === "compliance"
+                  ? "Track internal compliance review tasks."
+                  : workflow.subtitle}
+            </p>
           </div>
         </div>
         <div className="op-workflow-stats">
